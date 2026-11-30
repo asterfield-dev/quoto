@@ -142,6 +142,31 @@ func (s *Store) AppendError(ctx context.Context, id int64, msg string) error {
 	})
 }
 
+// StillPinned implements domain.Quotes.
+func (s *Store) StillPinned(ctx context.Context, chatID int64, before time.Time, limit int) ([]domain.PinnedQuote, error) {
+	rows, err := s.pool.Query(ctx, `
+		SELECT id, quote_day, bot_message_id FROM quotes
+		WHERE group_id = $1 AND quote_day < $2 AND decision_status = $3
+			AND bot_message_id IS NOT NULL AND unpinned_at IS NULL
+		ORDER BY quote_day, id
+		LIMIT $4`, chatID, before, domain.StatusPublished, limit)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (domain.PinnedQuote, error) {
+		var q domain.PinnedQuote
+		err := row.Scan(&q.ID, &q.QuoteDay, &q.BotMessageID)
+		q.QuoteDay = q.QuoteDay.UTC()
+		return q, err
+	})
+}
+
+// MarkUnpinned implements domain.Quotes.
+func (s *Store) MarkUnpinned(ctx context.Context, id int64) error {
+	_, err := s.pool.Exec(ctx, `UPDATE quotes SET unpinned_at = $2 WHERE id = $1 AND unpinned_at IS NULL`, id, s.utcNow())
+	return err
+}
+
 // Delete implements domain.Quotes.
 func (s *Store) Delete(ctx context.Context, id int64) (bool, error) {
 	return s.exec1(ctx, `DELETE FROM quotes WHERE id = $1`, id)

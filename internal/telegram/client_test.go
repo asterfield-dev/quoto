@@ -341,6 +341,46 @@ func TestPinIsSilentAndNotRetried(t *testing.T) {
 	}
 }
 
+func TestUnpinIsNotRetried(t *testing.T) {
+	a, api, clk := newAdapter(t, map[string][]reply{"unpinChatMessage": {flood()}}, Config{})
+	err := a.Unpin(context.Background(), -1001, 55)
+	if !tg.IsTooManyRequests(err) || a.NothingToUnpin(err) {
+		t.Errorf("err = %v, nothing to unpin = %v", err, a.NothingToUnpin(err))
+	}
+	calls := api.named("unpinChatMessage")
+	if len(calls) != 1 || len(clk.slept) != 0 {
+		t.Fatalf("%d calls, waits %v", len(calls), clk.slept)
+	}
+	if b := calls[0].Body; b["chat_id"] != float64(-1001) || b["message_id"] != float64(55) {
+		t.Errorf("body %v", b)
+	}
+}
+
+func TestNothingToUnpin(t *testing.T) {
+	a, _, _ := newAdapter(t, nil, Config{})
+	bad := func(desc string) error { return &tg.APIError{StatusCode: 400, ErrorCode: 400, Description: desc} }
+	cases := []struct {
+		name string
+		err  error
+		want bool
+	}{
+		{"message gone", bad("Bad Request: message to unpin not found"), true},
+		{"wrapped", fmt.Errorf("unpin: %w", bad("Bad Request: message not found")), true},
+		{"no rights", bad("Bad Request: not enough rights to manage pinned messages in the chat"), false},
+		{"admin required", bad("Bad Request: CHAT_ADMIN_REQUIRED"), false},
+		{"chat gone", bad("Bad Request: chat not found"), false},
+		{"forbidden", &tg.APIError{StatusCode: 403, ErrorCode: 403, Description: "Forbidden: bot was kicked from the supergroup chat"}, false},
+		{"server error", &tg.APIError{StatusCode: 502, ErrorCode: 502, Description: "Bad Gateway"}, false},
+		{"not an api error", errors.New("message to unpin not found"), false},
+		{"nil", nil, false},
+	}
+	for _, c := range cases {
+		if got := a.NothingToUnpin(c.err); got != c.want {
+			t.Errorf("%s: NothingToUnpin = %v, want %v", c.name, got, c.want)
+		}
+	}
+}
+
 // tests/test_scheduler.py: agreement reminder text, keyboard and wording
 func TestSendAgreementReminder(t *testing.T) {
 	cases := []struct {

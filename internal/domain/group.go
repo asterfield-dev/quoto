@@ -31,6 +31,12 @@ const (
 	MinMessagesLowest  = 1
 	MinMessagesHighest = 200
 
+	// DefaultPinDays is how many quote days stay pinned: today's quote and the
+	// ones before it. Older quotes of the bot are unpinned.
+	DefaultPinDays = 3
+	PinDaysLowest  = 1
+	PinDaysHighest = 30
+
 	// MaxMessagesPerDailyEval caps what one group's day sends to the AI. The
 	// newest messages are kept. Premium chats are exempt.
 	MaxMessagesPerDailyEval = 1500
@@ -55,6 +61,7 @@ type GroupSettings struct {
 	MinMessages   *int
 	BoringNotice  *bool
 	Pin           *bool
+	PinDays       *int
 	QuoteContext  *bool
 	IsPremium     *bool
 	Timezone      *string
@@ -91,6 +98,14 @@ func (g GroupSettings) MinMessagesEffective() int {
 		return DefaultMinMessages
 	}
 	return Clamp(*g.MinMessages, MinMessagesLowest, MinMessagesHighest)
+}
+
+// PinDaysEffective is how many quote days stay pinned.
+func (g GroupSettings) PinDaysEffective() int {
+	if g.PinDays == nil {
+		return DefaultPinDays
+	}
+	return ClampPinDays(*g.PinDays)
 }
 
 // BoringNoticeEnabled: NULL means on.
@@ -231,6 +246,9 @@ func PyMod(a, n int) int { return ((a % n) + n) % n }
 
 // ClampMinMessages bounds a requested minimum to what the panel allows.
 func ClampMinMessages(v int) int { return Clamp(v, MinMessagesLowest, MinMessagesHighest) }
+
+// ClampPinDays bounds a requested number of pinned days to what the panel allows.
+func ClampPinDays(v int) int { return Clamp(v, PinDaysLowest, PinDaysHighest) }
 
 // NormalizeQuoteTime wraps a time of day given in minutes into one day.
 func NormalizeQuoteTime(hour, minute int) (int, int) {

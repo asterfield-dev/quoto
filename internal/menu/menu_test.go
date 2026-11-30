@@ -80,7 +80,7 @@ func group(lang string, section Section, admin bool) (string, *tg.InlineKeyboard
 	return GroupPanel(GroupInput{
 		Owner: 777, Lang: lang, GroupLang: lang, IsAdmin: admin,
 		QuoteTime: "21:00", MinMessages: 10, Timezone: "Europe/Kyiv",
-		BoringNotice: true, Pin: true, QuoteContext: true, MediaAnalysis: true,
+		BoringNotice: true, Pin: true, PinDays: 3, QuoteContext: true, MediaAnalysis: true,
 		Section: section, Version: "1.2.3",
 	})
 }
@@ -180,11 +180,12 @@ func TestRetiredActionsAreUnknown(t *testing.T) {
 			t.Errorf("%q must not be a known action", name)
 		}
 	}
-	if len(knownActions) != 19 {
-		t.Errorf("%d known actions, want 19", len(knownActions))
+	if len(knownActions) != 20 {
+		t.Errorf("%d known actions, want 20", len(knownActions))
 	}
 	for _, a := range []string{ActionGroupLanguage, ActionSetGroupLanguage, ActionAutoGroupLanguage, ActionGroupSchedule,
-		ActionGroupTimeAdjust, ActionGroupMinAdjust, ActionGroupTimezone, ActionSetGroupTimezone, ActionGroupBehavior, ActionToggleGroupSetting} {
+		ActionGroupTimeAdjust, ActionGroupMinAdjust, ActionGroupTimezone, ActionSetGroupTimezone, ActionGroupBehavior, ActionToggleGroupSetting,
+		ActionGroupPinDaysAdjust} {
 		if !AdminOnly(a) {
 			t.Errorf("%s must need an admin", a)
 		}
@@ -580,12 +581,37 @@ func TestBehaviorSection(t *testing.T) {
 	if !contains(labels(k), "◉ Контекст") {
 		t.Errorf("labels %q", labels(k))
 	}
+	if !strings.Contains(text, "Дней в закрепе: <b>3</b>") {
+		t.Errorf("no pinned days in %q", text)
+	}
 	want := []string{
-		"menu:777:g:toggle:context", "menu:777:g:toggle:boring", "menu:777:g:toggle:pin", "menu:777:g:toggle:media",
+		"menu:777:g:toggle:context", "menu:777:g:toggle:boring", "menu:777:g:toggle:media", "menu:777:g:toggle:pin",
+		"menu:777:g:pindays:-1", "menu:777:g:pindays:1",
 		"menu:777:g:home", "menu:777:g:close",
 	}
 	if fmt.Sprint(datas(k)) != fmt.Sprint(want) {
 		t.Errorf("callbacks %q", datas(k))
+	}
+	// The nudges sit on the row right under the pin switch.
+	rows := k.InlineKeyboard
+	if rows[2][0].CallbackData != "menu:777:g:toggle:pin" || rows[3][0].Text != "−1" || rows[3][1].Text != "+1" {
+		t.Errorf("rows %+v", rows)
+	}
+}
+
+// With pinning off there is nothing to keep, so the days and their nudges go.
+func TestBehaviorSectionWithPinningOff(t *testing.T) {
+	text, k := GroupPanel(GroupInput{
+		Owner: 777, Lang: "en", GroupLang: "en", IsAdmin: true, Pin: false, PinDays: 3,
+		Section: SectionBehavior,
+	})
+	if strings.Contains(text, i18n.T("en", "settings.group.pin_days.line", "days", "3")) {
+		t.Errorf("pinned days shown with pinning off: %q", text)
+	}
+	for _, d := range datas(k) {
+		if strings.Contains(d, ":pindays:") {
+			t.Errorf("nudge %q shown with pinning off", d)
+		}
 	}
 }
 

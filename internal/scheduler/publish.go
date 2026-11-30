@@ -78,6 +78,10 @@ func (s *Scheduler) publishQuote(ctx context.Context, g domain.GroupSettings, la
 		if err := s.d.Sender.Pin(ctx, g.ChatID, sentID); err != nil {
 			s.appendError(ctx, q.ID, "Pin failed: "+cutRunes(err.Error(), 200))
 			log.Warn("pin failed", "error", err)
+		} else {
+			// The new pin pushes the oldest kept day out. Without rights to pin
+			// there are none to unpin either, so the sweep waits for a success.
+			s.sweepGroup(ctx, g, q.QuoteDay, unpinAfterPublish)
 		}
 	}
 	s.clearWindow(ctx, q)

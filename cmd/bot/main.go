@@ -150,6 +150,7 @@ func run(cfg config.Config, log *slog.Logger) error {
 		Stats:     store,
 		Media:     mediaPipeline,
 		CatchUp:   sched,
+		Pins:      sched,
 		Signer:    signer,
 		Log:       log,
 	})

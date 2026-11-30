@@ -511,6 +511,19 @@ func (s *store) AdjustMinMessages(_ context.Context, chatID int64, delta int) (b
 	return true, nil
 }
 
+func (s *store) AdjustPinDays(_ context.Context, chatID int64, delta int) (bool, error) {
+	if err := s.fail("AdjustPinDays"); err != nil {
+		return false, err
+	}
+	g := s.group(chatID)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	v := domain.ClampPinDays(g.PinDaysEffective() + delta)
+	g.PinDays = &v
+	s.writes = append(s.writes, fmt.Sprintf("AdjustPinDays %d %d", chatID, delta))
+	return true, nil
+}
+
 func (s *store) Toggle(_ context.Context, chatID int64, key domain.ToggleKey) (bool, error) {
 	if err := s.fail("Toggle"); err != nil {
 		return false, err
@@ -712,6 +725,24 @@ func (c *fakeCatchUp) calls() []int64 {
 	return append([]int64(nil), c.chats...)
 }
 
+// fakePins records the pin sweeps the bot asked for.
+type fakePins struct {
+	mu    sync.Mutex
+	chats []int64
+}
+
+func (p *fakePins) SweepPins(_ context.Context, chatID int64) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.chats = append(p.chats, chatID)
+}
+
+func (p *fakePins) calls() []int64 {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return append([]int64(nil), p.chats...)
+}
+
 // clock is a fake time source that records the waits asked of it.
 type clock struct {
 	mu    sync.Mutex
@@ -753,6 +784,7 @@ type harness struct {
 	adapter *fakeAdapter
 	media   *fakeMedia
 	catchup *fakeCatchUp
+	pins    *fakePins
 	clock   *clock
 	signer  deeplink.Signer
 }
@@ -766,6 +798,7 @@ func newHarness(t *testing.T, cfgs ...func(*Config)) *harness {
 		adapter: &fakeAdapter{},
 		media:   &fakeMedia{},
 		catchup: &fakeCatchUp{},
+		pins:    &fakePins{},
 		clock:   &clock{now: time.Date(2026, 10, 22, 12, 0, 0, 0, time.UTC)},
 		signer:  deeplink.NewSigner(testToken),
 	}
@@ -784,6 +817,7 @@ func newHarness(t *testing.T, cfgs ...func(*Config)) *harness {
 		Stats:     st,
 		Media:     h.media,
 		CatchUp:   h.catchup,
+		Pins:      h.pins,
 		Signer:    h.signer,
 	})
 	h.bot.now, h.bot.sleep = h.clock.Now, h.clock.Sleep

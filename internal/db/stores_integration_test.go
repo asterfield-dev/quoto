@@ -6,6 +6,7 @@ package db
 import (
 	"context"
 	"reflect"
+	"strconv"
 	"testing"
 	"time"
 
@@ -163,6 +164,24 @@ func TestGroupSettingsMutations(t *testing.T) {
 	}
 	if g, _, _ = s.Get(ctx, id); g.MinMessagesEffective() != domain.MinMessagesHighest {
 		t.Fatalf("min messages %d", g.MinMessagesEffective())
+	}
+
+	if g, _, _ = s.Get(ctx, id); g.PinDays != nil || g.PinDaysEffective() != domain.DefaultPinDays {
+		t.Fatalf("pin days %v, effective %d", g.PinDays, g.PinDaysEffective())
+	}
+	if _, err := s.AdjustPinDays(ctx, id, 1); err != nil {
+		t.Fatal(err)
+	}
+	if g, _, _ = s.Get(ctx, id); g.PinDays == nil || *g.PinDays != domain.DefaultPinDays+1 {
+		t.Fatalf("pin days after +1: %v", g.PinDays)
+	}
+	for _, step := range []struct{ delta, want int }{{-100, domain.PinDaysLowest}, {100, domain.PinDaysHighest}} {
+		if _, err := s.AdjustPinDays(ctx, id, step.delta); err != nil {
+			t.Fatal(err)
+		}
+		if g, _, _ = s.Get(ctx, id); g.PinDaysEffective() != step.want {
+			t.Fatalf("pin days after %+d: %d", step.delta, g.PinDaysEffective())
+		}
 	}
 
 	if g, _, _ = s.Get(ctx, id); !g.PinEnabled() {
@@ -433,6 +452,70 @@ func TestQuotes(t *testing.T) {
 	}
 	if ok, _ := s.Delete(ctx, q.ID); ok {
 		t.Fatal("deleted twice")
+	}
+}
+
+func TestStillPinned(t *testing.T) {
+	s := migratedStore(t)
+	ensureGroup(t, s)
+
+	// Five days, oldest first: published, published, a boring notice,
+	// published, published.
+	var ids []int64
+	for i := range 5 {
+		day := day0.AddDate(0, 0, i)
+		q, _, err := s.Create(ctx, newQuote(day, "day "+strconv.Itoa(i)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if i == 2 {
+			if err := s.MarkNotified(ctx, q.ID, int64(900+i)); err != nil {
+				t.Fatal(err)
+			}
+		} else if err := s.MarkPublished(ctx, q.ID, int64(900+i), ""); err != nil {
+			t.Fatal(err)
+		}
+		ids = append(ids, q.ID)
+	}
+
+	before := day0.AddDate(0, 0, 4)
+	got, err := s.StillPinned(ctx, group.ID, before, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var msgs []int64
+	for _, q := range got {
+		msgs = append(msgs, q.BotMessageID)
+	}
+	if !reflect.DeepEqual(msgs, []int64{900, 901, 903}) || !got[0].QuoteDay.Equal(day0) {
+		t.Fatalf("still pinned %+v", got)
+	}
+
+	if got, _ := s.StillPinned(ctx, group.ID, before, 1); len(got) != 1 || got[0].ID != ids[0] {
+		t.Fatalf("limit 1: %+v", got)
+	}
+	if got, _ := s.StillPinned(ctx, -777, before, 10); len(got) != 0 {
+		t.Fatalf("another group: %+v", got)
+	}
+
+	if err := s.MarkUnpinned(ctx, ids[0]); err != nil {
+		t.Fatal(err)
+	}
+	var first *time.Time
+	if err := s.pool.QueryRow(ctx, `SELECT unpinned_at FROM quotes WHERE id = $1`, ids[0]).Scan(&first); err != nil || first == nil {
+		t.Fatalf("unpinned_at %v %v", first, err)
+	}
+	// A second mark keeps the first time.
+	if err := s.MarkUnpinned(ctx, ids[0]); err != nil {
+		t.Fatal(err)
+	}
+	var second *time.Time
+	if err := s.pool.QueryRow(ctx, `SELECT unpinned_at FROM quotes WHERE id = $1`, ids[0]).Scan(&second); err != nil || !second.Equal(*first) {
+		t.Fatalf("unpinned_at moved: %v -> %v", first, second)
+	}
+	got, _ = s.StillPinned(ctx, group.ID, before, 10)
+	if len(got) != 2 || got[0].ID != ids[1] {
+		t.Fatalf("after one is unpinned: %+v", got)
 	}
 }
 

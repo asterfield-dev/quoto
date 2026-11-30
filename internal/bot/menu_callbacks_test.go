@@ -303,6 +303,7 @@ func TestPanelRegistryBounds(t *testing.T) {
 func TestMenuAdminGate(t *testing.T) {
 	actions := []string{
 		"lang", "setlang:de", "autolang", "sched", "timeadj:60", "minadj:5", "tz", "settz:UTC", "behavior", "toggle:pin",
+		"pindays:1",
 	}
 	for _, a := range actions {
 		cb := "menu:777:g:" + a
@@ -471,6 +472,46 @@ func TestMenuSchedule(t *testing.T) {
 	if tail := labels[len(labels)-2:]; tail[0] != "Назад" || tail[1] != "Закрыть" {
 		t.Fatalf("last buttons %v", tail)
 	}
+}
+
+// The pinned-days nudges move the setting, redraw the Publishing screen and ask
+// the scheduler to unpin what the new number no longer keeps.
+func TestMenuPinDaysAdjust(t *testing.T) {
+	for _, payload := range []string{"-1", "1"} {
+		t.Run(payload, func(t *testing.T) {
+			h := newHarness(t)
+			ruGroup(h)
+			h.press(owner("ru"), panelMessage(), "menu:777:g:pindays:"+payload)
+			h.bot.wg.Wait()
+			if got, want := h.store.wrote(), "AdjustPinDays -1001234567890 "+strings.TrimPrefix(payload, "+"); len(got) != 1 || got[0] != want {
+				t.Fatalf("writes %v, want %q", got, want)
+			}
+			text, alert := h.oneAnswer()
+			if alert || text != i18n.T("ru", "settings.updated") {
+				t.Fatalf("answer %q alert=%v", text, alert)
+			}
+			edits := h.api.named("editMessageText")
+			if len(edits) != 1 || !strings.Contains(edits[0].Body["text"].(string), i18n.T("ru", "settings.group.publication.title")) {
+				t.Fatalf("the Publishing screen was not redrawn: %v", edits)
+			}
+			if got := h.pins.calls(); len(got) != 1 || got[0] != -1001234567890 {
+				t.Fatalf("sweeps %v", got)
+			}
+		})
+	}
+
+	t.Run("invalid", func(t *testing.T) {
+		h := newHarness(t)
+		ruGroup(h)
+		h.press(owner("ru"), panelMessage(), "menu:777:g:pindays:abc")
+		h.bot.wg.Wait()
+		if text, alert := h.oneAnswer(); !alert || text != i18n.T("ru", "settings.invalid") {
+			t.Fatalf("answer %q alert=%v", text, alert)
+		}
+		if len(h.store.wrote()) != 0 || len(h.pins.calls()) != 0 {
+			t.Fatalf("writes %v, sweeps %v", h.store.wrote(), h.pins.calls())
+		}
+	})
 }
 
 // HND-08: the step buttons' payloads (-60 +60 -15 +15 for the time, -5 +5 -1 +1

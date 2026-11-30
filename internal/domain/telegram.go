@@ -17,6 +17,8 @@ type Sender interface {
 	CopyWithCaption(ctx context.Context, chatID, messageID int64, captionHTML string) (newMessageID int64, err error)
 	// Pin pins a message without notifying. No retry.
 	Pin(ctx context.Context, chatID, messageID int64) error
+	// Unpin takes one message out of the chat's pinned list. No retry.
+	Unpin(ctx context.Context, chatID, messageID int64) error
 	// SendAgreementReminder posts the "agreement not accepted" notice in lang
 	// with the read-and-accept keyboard; outdated selects the "agreement
 	// changed" wording. No retry.
@@ -30,6 +32,10 @@ type Sender interface {
 	// delivered: a timeout, a network error or a server error. The scheduler
 	// then records publish_unknown instead of publish_failed and never retries.
 	OutcomeUnknown(err error) bool
+	// NothingToUnpin reports an Unpin refused because the message is not there
+	// to unpin: deleted, never pinned, or already unpinned by a person. Missing
+	// rights, a missing chat or a flood wait are not this; they may pass.
+	NothingToUnpin(err error) bool
 	// ChatNotFound reports Telegram's "chat not found" answer; the scheduler
 	// then marks the group inactive.
 	ChatNotFound(err error) bool

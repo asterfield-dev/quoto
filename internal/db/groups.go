@@ -14,7 +14,7 @@ import (
 const groupColumns = `g.chat_id, g.is_active, g.quote_hour, g.quote_minute, g.min_messages,
 	g.boring_notice_enabled, g.pin_enabled, g.quote_context_enabled, g.is_premium, g.timezone,
 	g.media_analysis_enabled, g.agreement_accepted_at, g.agreement_accepted_by, g.agreement_language,
-	g.agreement_version`
+	g.agreement_version, g.pin_days`
 
 // groupHydratedFrom adds the chat title and the language claim of any bot, from
 // core, to a group row in one round trip.
@@ -29,7 +29,7 @@ func scanGroup(row pgx.Row, hydrated bool) (domain.GroupSettings, error) {
 	dest := []any{&g.ChatID, &g.IsActive, &g.QuoteHour, &g.QuoteMinute, &g.MinMessages,
 		&g.BoringNotice, &g.Pin, &g.QuoteContext, &g.IsPremium, &g.Timezone,
 		&g.MediaAnalysis, &g.AgreementAcceptedAt, &g.AgreementAcceptedBy, &g.AgreementLanguage,
-		&g.AgreementVersion}
+		&g.AgreementVersion, &g.PinDays}
 	if hydrated {
 		dest = append(dest, &title, &language, &source)
 	}
@@ -176,6 +176,14 @@ func (s *Store) AdjustMinMessages(ctx context.Context, chatID int64, delta int) 
 	return s.updateLocked(ctx, chatID, func(g domain.GroupSettings) (string, []any) {
 		return `UPDATE group_settings SET min_messages = $2 WHERE chat_id = $1`,
 			[]any{domain.ClampMinMessages(g.MinMessagesEffective() + delta)}
+	})
+}
+
+// AdjustPinDays implements domain.Groups.
+func (s *Store) AdjustPinDays(ctx context.Context, chatID int64, delta int) (bool, error) {
+	return s.updateLocked(ctx, chatID, func(g domain.GroupSettings) (string, []any) {
+		return `UPDATE group_settings SET pin_days = $2 WHERE chat_id = $1`,
+			[]any{domain.ClampPinDays(g.PinDaysEffective() + delta)}
 	})
 }
 
