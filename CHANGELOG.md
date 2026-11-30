@@ -11,6 +11,45 @@ See [`docs/versioning.md`](docs/versioning.md) for what the numbers mean and
 
 ## Unreleased
 
+## v1.0.3 - 2026-11-30
+
+Quoto stops piling up pins. A group keeps the last three days of quotes
+pinned, and the bot unpins the older ones it pinned itself. Admins choose how
+many days to keep.
+
+### Added
+
+- **Old quotes come off the pinned list.** A group keeps the quotes of the
+  last three days pinned; the bot unpins older ones after each new quote and
+  once an hour. Admins change the number from 1 to 30 days under Publishing,
+  with the −1 / +1 buttons under the pin switch; a smaller number takes effect
+  at once. Before this, every quote stayed pinned forever, and an active group
+  collected hundreds of them. Groups with pinning off are left alone, so quotes
+  their admins pinned by hand stay.
+
+### Upgrade Notes
+
+- **Migration `003_pin_days`** adds `group_settings.pin_days` (NULL means three
+  days), `quotes.unpinned_at` and a partial index. Additive only; the runtime
+  role owns both tables, so it needs no new grants.
+- The first hourly sweep after the start unpins the whole backlog at one call
+  per second. On production that is 239 quotes in two groups, about four
+  minutes, all of it in the background.
+- The bot needs the right to pin messages to unpin them, the same right it
+  already uses. Where it lacks it, the sweep stops for that group and tries
+  again an hour later.
+
+### Known Limitations
+
+- Released as a stable patch without a pre-release first, at the owner's
+  request: a group in production had hundreds of pinned quotes. Checked by the
+  full test suite and the database tests against PostgreSQL, not by a run on a
+  test bot. A new setting would ordinarily be a minor version; the owner chose
+  a patch.
+- What Telegram answers when the bot unpins a message that is no longer pinned
+  was not observed. Any 400 other than missing rights or a missing chat counts
+  as nothing to unpin, and the quote is marked as done.
+
 ## v1.0.2 - 2026-11-17
 
 The GitHub organization FreshLabDev is now asterfield-dev, and the bot moves
