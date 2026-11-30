@@ -153,6 +153,19 @@ func TestBaselineMatchesExpectedSchema(t *testing.T) {
 	s := migratedStore(t)
 	have := catalogColumns(t, s)
 	delete(have, "schema_migrations")
+	// Columns the migrations after the baseline add. Adoption checks the
+	// baseline only, and the later migrations then run as on any database.
+	for table, cols := range map[string][]string{
+		"group_settings": {"pin_days"},    // 003
+		"quotes":         {"unpinned_at"}, // 003
+	} {
+		for _, c := range cols {
+			if _, ok := have[table][c]; !ok {
+				t.Errorf("%s.%s: the migration did not add it", table, c)
+			}
+			delete(have[table], c)
+		}
+	}
 
 	want := map[string]bool{}
 	for _, tbl := range expectedSchema {
@@ -180,13 +193,13 @@ func TestBaselineMatchesExpectedSchema(t *testing.T) {
 
 func TestMigrateIsIdempotent(t *testing.T) {
 	s := migratedStore(t)
-	if got := ledger(t, s); !equalInts(got, []int{1, 2}) {
+	if got := ledger(t, s); !equalInts(got, []int{1, 2, 3}) {
 		t.Fatalf("ledger %v", got)
 	}
 	if err := s.Migrate(context.Background(), migrations.FS); err != nil {
 		t.Fatal(err)
 	}
-	if got := ledger(t, s); !equalInts(got, []int{1, 2}) {
+	if got := ledger(t, s); !equalInts(got, []int{1, 2, 3}) {
 		t.Fatalf("ledger after second run %v", got)
 	}
 }
@@ -217,7 +230,7 @@ func TestConcurrentMigrate(t *testing.T) {
 			t.Errorf("instance %d: %v", i, err)
 		}
 	}
-	if got := ledger(t, a); !equalInts(got, []int{1, 2}) {
+	if got := ledger(t, a); !equalInts(got, []int{1, 2, 3}) {
 		t.Fatalf("ledger %v", got)
 	}
 }
@@ -269,7 +282,7 @@ func TestAdoptAlembicHead(t *testing.T) {
 	if err := s.Migrate(ctx, migrations.FS); err != nil {
 		t.Fatal(err)
 	}
-	if got := ledger(t, s); !equalInts(got, []int{1, 2}) {
+	if got := ledger(t, s); !equalInts(got, []int{1, 2, 3}) {
 		t.Fatalf("ledger %v", got)
 	}
 	var n int
@@ -326,6 +339,42 @@ func TestExtraColumnsAreTolerated(t *testing.T) {
 	}
 	if err := s.Migrate(context.Background(), migrations.FS); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// 003 reverses too: the down drops both columns and the index, and the next
+// start puts them back.
+func TestUpDownUpPinDays(t *testing.T) {
+	s := migratedStore(t)
+	ctx := context.Background()
+	down, err := os.ReadFile("../../migrations/down/003_pin_days.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.pool.Exec(ctx, string(down)); err != nil {
+		t.Fatalf("down: %v", err)
+	}
+	if _, err := s.pool.Exec(ctx, `DELETE FROM schema_migrations WHERE version = 3`); err != nil {
+		t.Fatal(err)
+	}
+	count := func() int {
+		var n int
+		if err := s.pool.QueryRow(ctx, `
+			SELECT (SELECT count(*) FROM information_schema.columns WHERE table_schema = 'quoto'
+				AND (table_name, column_name) IN (('group_settings', 'pin_days'), ('quotes', 'unpinned_at')))
+			     + (SELECT count(*) FROM pg_indexes WHERE schemaname = 'quoto' AND indexname = 'ix_quotes_still_pinned')`).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		return int(n)
+	}
+	if n := count(); n != 0 {
+		t.Fatalf("%d of the columns and the index left after down", n)
+	}
+	if err := s.Migrate(ctx, migrations.FS); err != nil {
+		t.Fatalf("second up: %v", err)
+	}
+	if n := count(); n != 3 {
+		t.Fatalf("%d of the columns and the index after the second up, want 3", n)
 	}
 }
 
@@ -436,7 +485,7 @@ func TestRestartNeedsNoCreatePrivilege(t *testing.T) {
 	if err := s.Migrate(ctx, migrations.FS); err != nil {
 		t.Fatalf("restart as a role with USAGE only: %v", err)
 	}
-	if got := ledger(t, s); !equalInts(got, []int{1, 2}) {
+	if got := ledger(t, s); !equalInts(got, []int{1, 2, 3}) {
 		t.Fatalf("ledger %v", got)
 	}
 }
@@ -471,7 +520,7 @@ func TestIndexCreatedByHandDoesNotStopMigration(t *testing.T) {
 	if err := s.Migrate(ctx, migrations.FS); err != nil {
 		t.Fatal(err)
 	}
-	if got := ledger(t, s); !equalInts(got, []int{1, 2}) {
+	if got := ledger(t, s); !equalInts(got, []int{1, 2, 3}) {
 		t.Fatalf("ledger %v", got)
 	}
 }

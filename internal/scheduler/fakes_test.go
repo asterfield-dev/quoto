@@ -24,6 +24,8 @@ import (
 var (
 	errUnknownOutcome = errors.New("timeout: outcome unknown")
 	errChatGone       = errors.New("Bad Request: chat not found")
+	errNotPinned      = errors.New("Bad Request: message to unpin not found")
+	errNoRights       = errors.New("Bad Request: not enough rights to manage pinned messages in the chat")
 )
 
 // clock is a settable time source.
@@ -79,6 +81,8 @@ type fakeStore struct {
 	// blindForDay makes ForDay report no quote whatever the table holds: another
 	// worker created the row between the lookup and Create.
 	blindForDay bool
+	// unpinned are the quotes MarkUnpinned recorded.
+	unpinned map[int64]bool
 }
 
 type clearedWindow struct {
@@ -94,6 +98,7 @@ func newFakeStore(c *clock) *fakeStore {
 		names:       map[int64]string{},
 		errs:        map[string]error{},
 		chatErrs:    map[string]error{},
+		unpinned:    map[int64]bool{},
 		claimResult: true,
 	}
 }
@@ -408,6 +413,47 @@ func (s *fakeStore) Stale(_ context.Context, chatID int64, olderThan time.Time) 
 	return out, nil
 }
 
+func (s *fakeStore) StillPinned(_ context.Context, chatID int64, before time.Time, limit int) ([]domain.PinnedQuote, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := s.record("StillPinned"); err != nil {
+		return nil, err
+	}
+	var out []domain.PinnedQuote
+	for _, q := range s.quotes {
+		if q.GroupID == chatID && q.QuoteDay.Before(before) && q.DecisionStatus == domain.StatusPublished &&
+			q.BotMessageID != 0 && !s.unpinned[q.ID] {
+			out = append(out, domain.PinnedQuote{ID: q.ID, QuoteDay: q.QuoteDay, BotMessageID: q.BotMessageID})
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if !out[i].QuoteDay.Equal(out[j].QuoteDay) {
+			return out[i].QuoteDay.Before(out[j].QuoteDay)
+		}
+		return out[i].ID < out[j].ID
+	})
+	if len(out) > limit {
+		out = out[:limit]
+	}
+	return out, nil
+}
+
+func (s *fakeStore) MarkUnpinned(_ context.Context, id int64) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := s.record("MarkUnpinned"); err != nil {
+		return err
+	}
+	s.unpinned[id] = true
+	return nil
+}
+
+func (s *fakeStore) isUnpinned(id int64) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.unpinned[id]
+}
+
 // Core.
 
 func (s *fakeStore) ClaimChatLanguageAuto(_ context.Context, chatID int64, code string) (bool, error) {
@@ -517,10 +563,13 @@ type fakeSender struct {
 
 	sent      []sentMessage
 	pins      []int64
+	unpins    []int64
 	reminders []reminderCall
 	alerts    []alertCall
 
 	sendErr, copyErr, pinErr, reminderErr error
+	// unpinErrs fails Unpin for one message id.
+	unpinErrs map[int64]error
 	// beforeSend, when set, runs at the start of SendHTML and CopyWithCaption
 	// with the context the scheduler passed.
 	beforeSend func(ctx context.Context)
@@ -567,6 +616,31 @@ func (s *fakeSender) Pin(_ context.Context, _, messageID int64) error {
 	return nil
 }
 
+func (s *fakeSender) Unpin(_ context.Context, _, messageID int64) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := s.unpinErrs[messageID]; err != nil {
+		return err
+	}
+	s.unpins = append(s.unpins, messageID)
+	return nil
+}
+
+func (s *fakeSender) unpinList() []int64 {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return append([]int64(nil), s.unpins...)
+}
+
+func (s *fakeSender) failUnpin(messageID int64, err error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.unpinErrs == nil {
+		s.unpinErrs = map[int64]error{}
+	}
+	s.unpinErrs[messageID] = err
+}
+
 func (s *fakeSender) SendAgreementReminder(_ context.Context, chatID int64, lang string, outdated bool) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -585,6 +659,7 @@ func (s *fakeSender) Alert(_ context.Context, key, text string) {
 
 func (s *fakeSender) OutcomeUnknown(err error) bool { return errors.Is(err, errUnknownOutcome) }
 func (s *fakeSender) ChatNotFound(err error) bool   { return errors.Is(err, errChatGone) }
+func (s *fakeSender) NothingToUnpin(err error) bool { return errors.Is(err, errNotPinned) }
 
 func (s *fakeSender) sentTo(chat int64) []sentMessage {
 	s.mu.Lock()

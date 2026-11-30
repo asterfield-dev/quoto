@@ -63,6 +63,8 @@ type Groups interface {
 	AdjustQuoteTime(ctx context.Context, chatID int64, deltaMinutes int) (bool, error)
 	// AdjustMinMessages moves the minimum, clamped to its bounds.
 	AdjustMinMessages(ctx context.Context, chatID int64, delta int) (bool, error)
+	// AdjustPinDays moves the number of pinned days, clamped to its bounds.
+	AdjustPinDays(ctx context.Context, chatID int64, delta int) (bool, error)
 	// Toggle writes the negation of the effective value; NULL counts as on.
 	Toggle(ctx context.Context, chatID int64, key ToggleKey) (bool, error)
 	// AcceptAgreement records the acceptance of DocumentVersion. It writes
@@ -129,6 +131,11 @@ type Quotes interface {
 	// Stale returns the group's in-progress quotes whose status has not changed
 	// since olderThan, newest window first.
 	Stale(ctx context.Context, chatID int64, olderThan time.Time) ([]Quote, error)
+	// StillPinned returns up to limit of the group's published quotes from
+	// before day that the bot has not unpinned yet, oldest first.
+	StillPinned(ctx context.Context, chatID int64, before time.Time, limit int) ([]PinnedQuote, error)
+	// MarkUnpinned records that the quote's message is no longer pinned.
+	MarkUnpinned(ctx context.Context, id int64) error
 	// Detail returns the quote with names for the details card. publicOnly hides
 	// everything that is not published, and the operation error.
 	Detail(ctx context.Context, id int64, publicOnly bool) (*QuoteDetail, error)

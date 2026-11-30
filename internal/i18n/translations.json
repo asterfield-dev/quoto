@@ -1143,6 +1143,24 @@
     "ja": "ピン留め",
     "ar": "تثبيت"
   },
+  "settings.group.pin_days.line": {
+    "en": "Days kept pinned: <b>{days}</b>",
+    "ru": "Дней в закрепе: <b>{days}</b>",
+    "uk": "Днів у закріпі: <b>{days}</b>",
+    "es": "Días que sigue fijada: <b>{days}</b>",
+    "fr": "Jours épinglée : <b>{days}</b>",
+    "de": "Tage angeheftet: <b>{days}</b>",
+    "it": "Giorni fissata: <b>{days}</b>",
+    "pl": "Dni przypięcia: <b>{days}</b>",
+    "cs": "Počet dní připnutí: <b>{days}</b>",
+    "tr": "Sabit kalacağı gün: <b>{days}</b>",
+    "sv": "Dagar fäst: <b>{days}</b>",
+    "be": "Дзён у замацаваных: <b>{days}</b>",
+    "ca": "Dies fixada: <b>{days}</b>",
+    "zh": "置顶保留天数：<b>{days}</b>",
+    "ja": "ピン留めする日数: <b>{days}</b>",
+    "ar": "أيام التثبيت: <b>{days}</b>"
+  },
   "settings.group.media.short": {
     "en": "Media",
     "ru": "Медиа",

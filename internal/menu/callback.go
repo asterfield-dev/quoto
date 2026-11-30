@@ -46,6 +46,8 @@ const (
 	ActionAutoPrivateLanguage = "autoplang"
 	ActionAbout               = "about"
 	ActionAgreement           = "doc"
+	// ActionGroupPinDaysAdjust came after the Python version.
+	ActionGroupPinDaysAdjust = "pindays"
 )
 
 var knownActions = map[string]bool{
@@ -55,9 +57,10 @@ var knownActions = map[string]bool{
 	ActionGroupBehavior: true, ActionToggleGroupSetting: true, ActionChatStats: true,
 	ActionUserStats: true, ActionPrivateLanguage: true, ActionSetPrivateLanguage: true,
 	ActionAutoPrivateLanguage: true, ActionAbout: true, ActionAgreement: true,
+	ActionGroupPinDaysAdjust: true,
 }
 
-// KnownAction reports whether action is one of the nineteen this package
+// KnownAction reports whether action is one of the twenty this package
 // produces. A name from an older panel is not, and gets an empty answer.
 func KnownAction(action string) bool { return knownActions[action] }
 
@@ -68,7 +71,7 @@ var adminOnly = map[string]bool{
 	ActionGroupLanguage: true, ActionSetGroupLanguage: true, ActionAutoGroupLanguage: true,
 	ActionGroupSchedule: true, ActionGroupTimeAdjust: true, ActionGroupMinAdjust: true,
 	ActionGroupTimezone: true, ActionSetGroupTimezone: true, ActionGroupBehavior: true,
-	ActionToggleGroupSetting: true,
+	ActionToggleGroupSetting: true, ActionGroupPinDaysAdjust: true,
 }
 
 // AdminOnly reports whether pressing action needs a chat administrator.

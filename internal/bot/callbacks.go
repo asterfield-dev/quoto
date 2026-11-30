@@ -322,6 +322,20 @@ func (b *Bot) groupMenu(ctx context.Context, cq *tg.CallbackQuery, cb menu.Callb
 		}
 		return show(menu.SectionSchedule, i18n.T(lang, "settings.updated")), nil
 
+	case menu.ActionGroupPinDaysAdjust:
+		delta, ok := parseDelta(cb.Payload)
+		if !ok {
+			return dialog(i18n.T(lang, "settings.invalid")), nil
+		}
+		if _, err := b.d.Groups.AdjustPinDays(ctx, chat.ID, delta); err != nil {
+			return answer{}, fmt.Errorf("change the pinned days of group %d: %w", chat.ID, err)
+		}
+		if err := reread(); err != nil {
+			return answer{}, err
+		}
+		b.sweepPins(chat.ID)
+		return show(menu.SectionBehavior, i18n.T(lang, "settings.updated")), nil
+
 	case menu.ActionGroupTimezone:
 		return show(menu.SectionTimezone, ""), nil
 	case menu.ActionSetGroupTimezone:
@@ -485,5 +499,25 @@ func (b *Bot) catchUp(chatID int64) {
 			}
 		}()
 		b.d.CatchUp.CatchUp(ctx, chatID)
+	}()
+}
+
+// sweepPins lets the scheduler unpin what a smaller number of pinned days no
+// longer keeps, right away instead of at the next hourly sweep. It runs apart
+// from the press: a backlog takes a second per quote.
+func (b *Bot) sweepPins(chatID int64) {
+	if b.d.Pins == nil {
+		return
+	}
+	ctx := b.background()
+	b.wg.Add(1)
+	go func() {
+		defer b.wg.Done()
+		defer func() {
+			if r := recover(); r != nil {
+				b.fail(ctx, "sweep_pins", fmt.Errorf("panic: %v", r))
+			}
+		}()
+		b.d.Pins.SweepPins(ctx, chatID)
 	}()
 }

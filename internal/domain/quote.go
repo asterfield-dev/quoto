@@ -18,6 +18,13 @@ type ContextEntry struct {
 	IsPrimary bool   `json:"is_primary"`
 }
 
+// PinnedQuote is a published quote whose message the bot may still have pinned.
+type PinnedQuote struct {
+	ID           int64
+	QuoteDay     time.Time
+	BotMessageID int64
+}
+
 // Quote is a row of quoto.quotes. Optional fields: zero means NULL.
 type Quote struct {
 	ID       int64

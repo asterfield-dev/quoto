@@ -77,7 +77,12 @@ type CatchUp interface {
 	CatchUp(ctx context.Context, chatID int64)
 }
 
-// Deps are the collaborators. Media and CatchUp may be nil.
+// Pins unpins the quotes a group no longer keeps pinned. The scheduler does it.
+type Pins interface {
+	SweepPins(ctx context.Context, chatID int64)
+}
+
+// Deps are the collaborators. Media, CatchUp and Pins may be nil.
 type Deps struct {
 	TG        *tg.Client
 	Adapter   Adapter
@@ -89,6 +94,7 @@ type Deps struct {
 	Stats     domain.StatsReader
 	Media     MediaQueue
 	CatchUp   CatchUp
+	Pins      Pins
 	Signer    deeplink.Signer
 	Log       *slog.Logger
 }

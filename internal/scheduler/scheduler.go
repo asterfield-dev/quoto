@@ -3,7 +3,8 @@
 // Package scheduler is the bot's clock. Every minute it asks which groups'
 // daily cutoff has just passed and runs each of them: collect the window's
 // messages, ask the AI, and publish the quote or a boring-day notice. An hourly
-// job deletes old messages.
+// job deletes old messages and unpins quotes older than the days a group keeps
+// pinned.
 //
 // The state the Python version kept in module globals lives on the Scheduler.
 // What is lost on a restart (which days are finished, which reminders went out)
@@ -87,6 +88,8 @@ type Quotes interface {
 	AppendError(ctx context.Context, id int64, msg string) error
 	Delete(ctx context.Context, id int64) (bool, error)
 	Stale(ctx context.Context, chatID int64, olderThan time.Time) ([]domain.Quote, error)
+	StillPinned(ctx context.Context, chatID int64, before time.Time, limit int) ([]domain.PinnedQuote, error)
+	MarkUnpinned(ctx context.Context, id int64) error
 }
 
 // Core is the part of the shared core database the scheduler uses.
@@ -153,6 +156,10 @@ type groupState struct {
 	// notBefore is the earliest time of the next try after a run that did not
 	// finish its day (doc §7.2 F6).
 	notBefore time.Time
+	// sweeping is set while the group's old quotes are being unpinned, so that
+	// the hourly sweep, the one after a publish and the one after an admin's
+	// change never unpin the same messages twice.
+	sweeping bool
 }
 
 // New builds a Scheduler. Nothing runs until Run is called.
@@ -377,7 +384,9 @@ func (s *Scheduler) CatchUp(ctx context.Context, chatID int64) {
 
 // startRetention runs the cleanup in its own goroutine: the first run on a
 // database that has never been cleaned deletes everything stale, in batches,
-// and must not hold up the tick. Only one runs at a time.
+// and must not hold up the tick. The pin sweep follows it in the same
+// goroutine; its first run on a group with months of pinned quotes takes a
+// second per quote. Only one runs at a time.
 func (s *Scheduler) startRetention(ctx context.Context) {
 	if !s.retaining.CompareAndSwap(false, true) {
 		return
@@ -387,6 +396,7 @@ func (s *Scheduler) startRetention(ctx context.Context) {
 		defer s.wg.Done()
 		defer s.retaining.Store(false)
 		s.retain(ctx)
+		s.sweepAllPins(ctx)
 	}()
 }
 

@@ -315,8 +315,10 @@ func TestRetentionRunsAtStartAndOnItsOwnClock(t *testing.T) {
 		if got := h.store.count("DeleteOlderThan"); got != 1 {
 			t.Fatalf("%d cleanups at start, want 1", got)
 		}
-		if got := h.store.count("ListActive"); got != 1 {
-			t.Fatalf("%d group listings at start, want 1", got)
+		// The groups are listed by the tick and by the pin sweep that follows
+		// each cleanup.
+		if got := h.store.count("ListActive"); got != 2 {
+			t.Fatalf("%d group listings at start, want 2", got)
 		}
 
 		retention <- time.Time{}
@@ -324,14 +326,14 @@ func TestRetentionRunsAtStartAndOnItsOwnClock(t *testing.T) {
 		if got := h.store.count("DeleteOlderThan"); got != 2 {
 			t.Errorf("%d cleanups after the hourly clock, want 2", got)
 		}
-		if got := h.store.count("ListActive"); got != 1 {
-			t.Errorf("the hourly clock ran the tick: %d listings", got)
+		if got := h.store.count("ListActive"); got != 3 {
+			t.Errorf("%d group listings after the hourly clock, want 3 (the sweep, not the tick)", got)
 		}
 
 		tick <- time.Time{}
 		synctest.Wait()
-		if got := h.store.count("ListActive"); got != 2 {
-			t.Errorf("%d group listings after a tick, want 2", got)
+		if got := h.store.count("ListActive"); got != 4 {
+			t.Errorf("%d group listings after a tick, want 4", got)
 		}
 		if got := h.store.count("DeleteOlderThan"); got != 2 {
 			t.Errorf("the minute clock ran the cleanup: %d", got)
@@ -399,16 +401,18 @@ func TestRunTicksEveryMinute(t *testing.T) {
 		done := make(chan error, 1)
 		go func() { done <- h.sched.Run(ctx) }()
 		synctest.Wait()
-		if got := h.store.count("ListActive"); got != 1 {
-			t.Fatalf("%d listings at start, want 1", got)
+		// One listing by the tick, one by the pin sweep after the cleanup at
+		// start; the sweep's next run is an hour away.
+		if got := h.store.count("ListActive"); got != 2 {
+			t.Fatalf("%d listings at start, want 2", got)
 		}
 
 		for i := range 3 {
 			h.clock.Advance(time.Minute)
 			<-time.After(tickEvery + time.Second)
 			synctest.Wait()
-			if got := h.store.count("ListActive"); got != i+2 {
-				t.Fatalf("%d listings after %d minutes, want %d", got, i+1, i+2)
+			if got := h.store.count("ListActive"); got != i+3 {
+				t.Fatalf("%d listings after %d minutes, want %d", got, i+1, i+3)
 			}
 		}
 		if !h.sched.LastTick().Equal(t1903.Add(3 * time.Minute)) {

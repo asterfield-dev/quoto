@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Package telegram is the part of Quoto's Bot API traffic that only Quoto does:
-// silent sends, copyMessage, pinChatMessage, getChat, developer alerts, and the
-// questions the scheduler asks about a failed send ("may it have been delivered
-// anyway?", "is the chat gone?"). Everything else goes through github.com/asterfield-dev/tg
-// directly. Client implements domain.Sender.
+// silent sends, copyMessage, pinChatMessage and unpinChatMessage, getChat,
+// developer alerts, and the questions the scheduler asks about a failed send
+// ("may it have been delivered anyway?", "is the chat gone?"). Everything else
+// goes through github.com/asterfield-dev/tg directly. Client implements domain.Sender.
 //
 // Quoto's Python bot set disable_notification and a disabled link preview as
 // bot-wide defaults. tg sends neither, so this package adds them to every
@@ -234,6 +234,19 @@ func (c *Client) Pin(ctx context.Context, chatID, messageID int64) error {
 	}, &resp)
 }
 
+type unpinChatMessageRequest struct {
+	ChatID    int64 `json:"chat_id"`
+	MessageID int64 `json:"message_id"`
+}
+
+// Unpin implements domain.Sender.
+func (c *Client) Unpin(ctx context.Context, chatID, messageID int64) error {
+	var resp struct {
+		OK bool `json:"ok"`
+	}
+	return c.tg.Call(ctx, "unpinChatMessage", unpinChatMessageRequest{ChatID: chatID, MessageID: messageID}, &resp)
+}
+
 // SendAgreementReminder implements domain.Sender. The keyboard is the one the
 // welcome message carries, so the button works the same wherever it appears.
 func (c *Client) SendAgreementReminder(ctx context.Context, chatID int64, lang string, outdated bool) error {
@@ -337,6 +350,27 @@ func (c *Client) ChatNotFound(err error) bool {
 		return false
 	}
 	return strings.Contains(strings.ToLower(api.Description), "chat not found")
+}
+
+// unpinBlockers are the 400 answers to unpinChatMessage that say nothing about
+// the message: the bot cannot unpin anything in this chat right now. Every
+// other 400 is about the message (deleted, not pinned, an id from before the
+// group became a supergroup), and there is nothing left to unpin.
+var unpinBlockers = []string{"not enough rights", "chat_admin_required", "chat not found", "need administrator rights"}
+
+// NothingToUnpin implements domain.Sender.
+func (c *Client) NothingToUnpin(err error) bool {
+	var api *tg.APIError
+	if !errors.As(err, &api) || errorCode(api) != 400 {
+		return false
+	}
+	desc := strings.ToLower(api.Description)
+	for _, b := range unpinBlockers {
+		if strings.Contains(desc, b) {
+			return false
+		}
+	}
+	return true
 }
 
 // Alert implements domain.Sender. Alerts are plain text with notification

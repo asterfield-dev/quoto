@@ -33,6 +33,7 @@ type GroupInput struct {
 	Timezone     string
 	BoringNotice bool
 	Pin          bool
+	PinDays      int
 	QuoteContext bool
 	// MediaAnalysis is the group's own switch, the one the toggle changes. The
 	// global MEDIA_ANALYSIS_ENABLED is not folded in: with it off the toggle
@@ -65,6 +66,7 @@ func GroupInputFor(owner int64, g domain.GroupSettings, isAdmin bool, version st
 		Timezone:        g.TimezoneName(),
 		BoringNotice:    g.BoringNoticeEnabled(),
 		Pin:             g.PinEnabled(),
+		PinDays:         g.PinDaysEffective(),
 		QuoteContext:    g.ContextEnabled(),
 		MediaAnalysis:   g.MediaAnalysisEnabled(),
 		Version:         version,
@@ -171,21 +173,35 @@ func GroupPanel(in GroupInput) (string, *tg.InlineKeyboardMarkup) {
 
 	case SectionBehavior:
 		// Every switch and its state is on a button below. What the buttons
-		// cannot fit is what "context" means, so that is the body.
+		// cannot fit is what "context" means, so that is the body, and how many
+		// days stay pinned, which the nudges below it move.
+		lines := []string{i18n.T(lang, "settings.group.context.explain")}
+		if in.Pin {
+			lines = append(lines, i18n.T(lang, "settings.group.pin_days.line", "days", strconv.Itoa(in.PinDays)))
+		}
 		text := Panel(
 			i18n.T(lang, "settings.group.publication.title"),
 			i18n.T(lang, "settings.group.publication.hint"),
-			i18n.T(lang, "settings.group.context.explain"),
+			lines...,
 		)
-		return text, markup([][]tg.InlineKeyboardButton{
+		rows := [][]tg.InlineKeyboardButton{
 			{toggleButton(owner, i18n.T(lang, "settings.button.context"), in.QuoteContext, domain.ToggleContext)},
 			{
 				toggleButton(owner, i18n.T(lang, "settings.button.boring_notice"), in.BoringNotice, domain.ToggleBoring),
-				toggleButton(owner, i18n.T(lang, "settings.button.pin"), in.Pin, domain.TogglePin),
+				toggleButton(owner, i18n.T(lang, "settings.button.media"), in.MediaAnalysis, domain.ToggleMedia),
 			},
-			{toggleButton(owner, i18n.T(lang, "settings.button.media"), in.MediaAnalysis, domain.ToggleMedia)},
-			nav,
-		})
+			{toggleButton(owner, i18n.T(lang, "settings.button.pin"), in.Pin, domain.TogglePin)},
+		}
+		if in.Pin {
+			// Right under the switch they belong to. Same nudges as the
+			// threshold: the value is on a line of the body, so the labels carry
+			// no units. The minus is U+2212.
+			rows = append(rows, []tg.InlineKeyboardButton{
+				adjustButton(owner, ActionGroupPinDaysAdjust, "-1", "−1"),
+				adjustButton(owner, ActionGroupPinDaysAdjust, "1", "+1"),
+			})
+		}
+		return text, markup(append(rows, nav))
 
 	case SectionStats:
 		text := in.StatsText
