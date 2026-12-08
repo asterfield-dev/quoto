@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-FROM golang:1.26.11-alpine AS build
+FROM golang:1.27.4-alpine AS build
 
 WORKDIR /src
 
@@ -21,7 +21,7 @@ RUN CGO_ENABLED=0 go build -trimpath \
       -X github.com/asterfield-dev/quoto/internal/buildinfo.Date=${DATE}" \
     -o /out/quoto ./cmd/bot
 
-FROM alpine:3.24
+FROM alpine:3.25
 
 # ffmpeg and ffprobe shrink video and audio before they go to OpenRouter.
 RUN apk add --no-cache ca-certificates ffmpeg \
