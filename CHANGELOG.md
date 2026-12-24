@@ -11,6 +11,16 @@ See [`docs/versioning.md`](docs/versioning.md) for what the numbers mean and
 
 ## Unreleased
 
+## v1.1.0-rc.2 - 2026-12-24
+
+The first candidate that was published; `v1.1.0-rc.1` stopped at the
+vulnerability scan. Everything listed there is in this build.
+
+### Security
+
+- Built with Go 1.26.12, which fixes GO-2026-7049, GO-2026-7051 and GO-2026-7052
+  in `net/http`. `govulncheck` finds the bot reaching all three.
+
 ## v1.1.0-rc.1 - 2026-12-24
 
 Quotes show the photo or the video itself, the choice follows what the chat
