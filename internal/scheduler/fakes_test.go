@@ -712,11 +712,13 @@ type fakeEvaluator struct {
 type evalCall struct {
 	msgs   []domain.EvalMessage
 	detect bool
+	req    domain.EvalRequest
 }
 
-func (e *fakeEvaluator) Evaluate(ctx context.Context, msgs []domain.EvalMessage, detectLanguage bool) domain.EvalResult {
+func (e *fakeEvaluator) Evaluate(ctx context.Context, req domain.EvalRequest) domain.EvalResult {
+	msgs, detectLanguage := req.Messages, req.DetectLanguage
 	e.mu.Lock()
-	e.calls = append(e.calls, evalCall{append([]domain.EvalMessage(nil), msgs...), detectLanguage})
+	e.calls = append(e.calls, evalCall{append([]domain.EvalMessage(nil), msgs...), detectLanguage, req})
 	res, hook := e.result, e.hook
 	e.mu.Unlock()
 	if hook != nil {

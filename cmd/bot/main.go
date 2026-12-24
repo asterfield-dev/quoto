@@ -129,6 +129,8 @@ func run(cfg config.Config, log *slog.Logger) error {
 		Core:      store,
 		Reports:   scheduler.NewPGReports(store.Pool(), scheduler.WithFallbackModel(cfg.OpenRouterEvalModel), scheduler.WithReportsLogger(log)),
 		Evaluator: aiService,
+		History:   store,
+		Pictures:  mediaPipeline,
 		Sender:    adapter,
 		Signer:    signer,
 		Log:       log,

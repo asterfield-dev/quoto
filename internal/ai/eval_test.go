@@ -79,7 +79,7 @@ func TestEvaluateWithClaude(t *testing.T) {
 		return resp, nil
 	}
 
-	res := r.s.Evaluate(context.Background(), twoMessages(), false)
+	res := r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()})
 
 	if res.Status != domain.RunParsed || res.ActualModel != "claude-sonnet-5-5" || res.RequestedModel != "claude-sonnet-5-5" {
 		t.Fatalf("res = %+v", res)
@@ -168,7 +168,7 @@ func TestEvaluateClaudeServerSideFallback(t *testing.T) {
 		}
 		return resp, nil
 	}
-	res := r.s.Evaluate(context.Background(), twoMessages(), false)
+	res := r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()})
 	if res.Status != domain.RunParsed || res.ActualModel != "claude-sonnet-5" || res.RequestedModel != "claude-sonnet-5-5" {
 		t.Fatalf("res = %+v", res)
 	}
@@ -201,7 +201,7 @@ func TestEvaluateClaudeRefusalGoesToOpenRouter(t *testing.T) {
 	}
 	r.router.reply = orSeq(chatCompletion("openai/gpt-6-luna", dayAnswer))
 
-	res := r.s.Evaluate(context.Background(), twoMessages(), false)
+	res := r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()})
 
 	if len(r.claude.calls) != 1 { // a refusal is not retried
 		t.Errorf("%d Claude calls", len(r.claude.calls))
@@ -230,7 +230,7 @@ func TestEvaluateClaudeBillingErrorIsNotRetried(t *testing.T) {
 	r.claude.reply = claudeSeq(&claude.APIError{Status: 402, Type: "billing_error", Message: "credit balance is too low"})
 	r.router.reply = orSeq(chatCompletion("openai/gpt-6-luna", dayAnswer))
 
-	res := r.s.Evaluate(context.Background(), twoMessages(), false)
+	res := r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()})
 
 	if len(r.claude.calls) != 1 || res.Status != domain.RunParsed || res.ActualModel != "openai/gpt-6-luna" {
 		t.Errorf("calls %d res %+v", len(r.claude.calls), res)
@@ -281,7 +281,7 @@ func TestEvaluateClaudeRetryRules(t *testing.T) {
 			r := newRig(t, fullConfig())
 			r.claude.reply = claudeSeq(tc.err, claudeAnswer("claude-opus-5-5", dayAnswer))
 			r.router.reply = orSeq(chatCompletion("openai/gpt-6-luna", dayAnswer))
-			res := r.s.Evaluate(context.Background(), twoMessages(), false)
+			res := r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()})
 			if res.Status != domain.RunParsed {
 				t.Fatalf("res = %+v", res)
 			}
@@ -302,7 +302,7 @@ func TestEvaluateClaudeRetryRules(t *testing.T) {
 		r := newRig(t, fullConfig())
 		r.claude.reply = claudeSeq(&claude.APIError{Status: 200, Type: "overloaded_error"})
 		r.router.reply = orSeq(chatCompletion("openai/gpt-6-luna", dayAnswer))
-		res := r.s.Evaluate(context.Background(), twoMessages(), false)
+		res := r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()})
 		if len(r.claude.calls) != 2 || res.ActualModel != "openai/gpt-6-luna" {
 			t.Errorf("claude %d, res %+v", len(r.claude.calls), res)
 		}
@@ -324,7 +324,7 @@ func TestEvaluateClaudeRefusalWithoutOpenRouter(t *testing.T) {
 		resp.StopReason, resp.StopDetails = "refusal", &claude.StopDetails{Category: &cat}
 		return resp, nil
 	}
-	res := r.s.Evaluate(context.Background(), twoMessages(), false)
+	res := r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()})
 	if res.Status != domain.RunAIFailed || res.DayVerdict != nil || !strings.Contains(res.DayVerdictError, "declined") ||
 		!strings.Contains(res.DayVerdictError, "cyber") || res.ActualModel != "claude-opus-4-8" {
 		t.Errorf("res = %+v", res)
@@ -335,7 +335,7 @@ func TestEvaluateClaudeRefusalWithoutOpenRouter(t *testing.T) {
 		resp.StopReason = "refusal"
 		return resp, nil
 	}
-	if res := r2.s.Evaluate(context.Background(), twoMessages(), false); !strings.Contains(res.DayVerdictError, "(no category)") {
+	if res := r2.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()}); !strings.Contains(res.DayVerdictError, "(no category)") {
 		t.Errorf("error = %q", res.DayVerdictError)
 	}
 }
@@ -344,7 +344,7 @@ func TestEvaluateClaudeRefusalWithoutOpenRouter(t *testing.T) {
 func TestEvaluateWithoutKeys(t *testing.T) {
 	r := newRig(t, Config{OpenRouterEvalModel: "openai/gpt-6-luna"})
 	msgs := []domain.EvalMessage{{ID: 5, Author: "A"}, {ID: 3, Author: "B"}, {ID: 9, Author: "C"}}
-	res := r.s.Evaluate(context.Background(), msgs, true)
+	res := r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: msgs, DetectLanguage: true})
 	if res.Status != domain.RunAIFailed || res.DayVerdict != nil || res.DayVerdictError != errNoKeys ||
 		res.ActualModel != "openai/gpt-6-luna" || res.RequestedModel != "openai/gpt-6-luna" || res.RequestID != "" {
 		t.Errorf("res = %+v", res)
@@ -365,7 +365,7 @@ func TestEvaluateClaudeSwitchedOff(t *testing.T) {
 	cfg.AnthropicEvalModel = ""
 	r := newRig(t, cfg)
 	r.router.reply = orSeq(chatCompletion("openai/gpt-6-luna", dayAnswer))
-	res := r.s.Evaluate(context.Background(), twoMessages(), false)
+	res := r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()})
 	if res.Status != domain.RunParsed || res.RequestedModel != "openai/gpt-6-luna" || len(r.claude.calls) != 0 {
 		t.Errorf("res = %+v, claude calls %d", res, len(r.claude.calls))
 	}
@@ -423,7 +423,7 @@ func TestEvaluateClaudeBadAnswers(t *testing.T) {
 			r := newRig(t, fullConfig())
 			r.claude.reply = claudeSeq(tc.resp())
 			r.router.reply = orSeq(chatCompletion("openai/gpt-6-luna", dayAnswer))
-			res := r.s.Evaluate(context.Background(), twoMessages(), false)
+			res := r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()})
 			if len(r.claude.calls) != 1 || res.Status != domain.RunParsed || res.ActualModel != "openai/gpt-6-luna" {
 				t.Errorf("claude %d res %+v", len(r.claude.calls), res)
 			}
@@ -442,7 +442,7 @@ func TestEvaluateClaudeBadAnswers(t *testing.T) {
 		broken := claudeAnswer("claude-opus-5-6", dayAnswer)
 		broken.StopReason = claude.StopSchemaFailed
 		r.claude.reply = claudeSeq(broken, claudeAnswer("claude-opus-5-6", dayAnswer))
-		res := r.s.Evaluate(context.Background(), twoMessages(), false)
+		res := r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()})
 		if res.Status != domain.RunParsed || len(r.claude.calls) != 2 || r.router.count() != 0 {
 			t.Errorf("claude %d router %d res %+v", len(r.claude.calls), r.router.count(), res)
 		}
@@ -457,7 +457,7 @@ func TestEvaluateClaudeBadAnswers(t *testing.T) {
 		broken.StopReason = claude.StopSchemaFailed
 		r.claude.reply = claudeSeq(broken, broken)
 		r.router.reply = orSeq(chatCompletion("openai/gpt-6-luna", dayAnswer))
-		res := r.s.Evaluate(context.Background(), twoMessages(), false)
+		res := r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()})
 		if len(r.claude.calls) != 2 || res.ActualModel != "openai/gpt-6-luna" {
 			t.Errorf("claude %d res %+v", len(r.claude.calls), res)
 		}
@@ -468,7 +468,7 @@ func TestEvaluateClaudeBadAnswers(t *testing.T) {
 		resp := claudeAnswer("claude-opus-5-5", dayAnswer)
 		resp.StopReason = "max_tokens"
 		r.claude.reply = claudeSeq(resp)
-		if res := r.s.Evaluate(context.Background(), twoMessages(), false); res.Status != domain.RunParsed {
+		if res := r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()}); res.Status != domain.RunParsed {
 			t.Errorf("res = %+v", res)
 		}
 		if !strings.Contains(r.logs.String(), "max_tokens") {
@@ -481,7 +481,7 @@ func TestEvaluateClaudeBadAnswers(t *testing.T) {
 		cfg.OpenRouterKey = ""
 		r := newRig(t, cfg)
 		r.claude.reply = claudeSeq(claudeAnswer("claude-opus-5-5", "plain words"))
-		res := r.s.Evaluate(context.Background(), twoMessages(), false)
+		res := r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()})
 		if res.Status != domain.RunParseFailed || res.DayVerdict != nil || res.DayVerdictError != errEvalFailed || len(res.Scores) != 2 {
 			t.Errorf("res = %+v", res)
 		}
@@ -501,7 +501,7 @@ func TestEvaluateOpenRouterRequestAndUsage(t *testing.T) {
 	r := newRig(t, cfg)
 	r.router.reply = orSeq(chatCompletion("openai/gpt-6-luna", dayAnswer))
 
-	res := r.s.Evaluate(context.Background(), twoMessages(), false)
+	res := r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()})
 	if res.Status != domain.RunParsed || res.ActualModel != "openai/gpt-6-luna" || res.RequestedModel != "openai/gpt-6-luna" {
 		t.Fatalf("res = %+v", res)
 	}
@@ -539,7 +539,7 @@ func TestEvaluateOpenRouterRequestAndUsage(t *testing.T) {
 		cfg.OpenRouterEvalEffort = ""
 		r := newRig(t, cfg)
 		r.router.reply = orSeq(chatCompletion("openai/gpt-6-luna", dayAnswer))
-		r.s.Evaluate(context.Background(), twoMessages(), false)
+		r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()})
 		if strings.Contains(string(r.router.docs[0]), `"reasoning"`) {
 			t.Error("reasoning sent")
 		}
@@ -588,7 +588,7 @@ func TestEvaluateOpenRouterRetriesAndChain(t *testing.T) {
 	t.Run("a timeout once, then success", func(t *testing.T) { // AI-15
 		r := newRig(t, cfg)
 		r.router.reply = orSeq(timeoutErr(), chatCompletion(primary, dayAnswer))
-		res := r.s.Evaluate(context.Background(), twoMessages(), false)
+		res := r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()})
 		if res.Status != domain.RunParsed || r.router.count() != 2 {
 			t.Fatalf("res %+v, %d calls", res, r.router.count())
 		}
@@ -605,7 +605,7 @@ func TestEvaluateOpenRouterRetriesAndChain(t *testing.T) {
 			}
 			return chatCompletion(fallback, `{"day":{"should_publish":true},"messages":[{"id":1,"score":7}]}`), nil
 		})
-		res := r.s.Evaluate(context.Background(), twoMessages(), false)
+		res := r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()})
 		if got := r.router.models(t); !reflect.DeepEqual(got, []string{primary, primary, primary, fallback}) {
 			t.Errorf("models = %v", got)
 		}
@@ -624,7 +624,7 @@ func TestEvaluateOpenRouterRetriesAndChain(t *testing.T) {
 		r := newRig(t, cfg)
 		r.router.reply = orSeq(timeoutErr())
 		msgs := []domain.EvalMessage{{ID: 1, Author: "Alice", Text: "hello"}}
-		res := r.s.Evaluate(context.Background(), msgs, false)
+		res := r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: msgs})
 		if res.Status != domain.RunAIFailed || res.ActualModel != fallback || res.RequestedModel != primary ||
 			!reflect.DeepEqual(res.Scores, []domain.Score{{ID: 1, Value: 0.5}}) || res.DayVerdictError != errEvalFailed || res.DayVerdict != nil {
 			t.Errorf("res = %+v", res)
@@ -639,7 +639,7 @@ func TestEvaluateOpenRouterRetriesAndChain(t *testing.T) {
 		cfg.OpenRouterEvalFallback = ""
 		r := newRig(t, cfg)
 		r.router.reply = orSeq(timeoutErr())
-		res := r.s.Evaluate(context.Background(), twoMessages(), false)
+		res := r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()})
 		if r.router.count() != 3 || res.Status != domain.RunAIFailed || res.ActualModel != primary {
 			t.Errorf("calls %d res %+v", r.router.count(), res)
 		}
@@ -655,7 +655,7 @@ func TestEvaluateOpenRouterRetriesAndChain(t *testing.T) {
 			cfg.OpenRouterEvalFallback = ""
 			r := newRig(t, cfg)
 			r.router.reply = orSeq(statusErr(tc.status))
-			res := r.s.Evaluate(context.Background(), twoMessages(), false)
+			res := r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()})
 			want := 1
 			if tc.retry {
 				want = 3
@@ -669,7 +669,7 @@ func TestEvaluateOpenRouterRetriesAndChain(t *testing.T) {
 	t.Run("Retry-After is honoured", func(t *testing.T) {
 		r := newRig(t, cfg)
 		r.router.reply = orSeq(&openrouter.StatusError{Status: 429, RetryAfter: 7 * time.Second}, chatCompletion(primary, dayAnswer))
-		r.s.Evaluate(context.Background(), twoMessages(), false)
+		r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()})
 		if got := r.slept(); !reflect.DeepEqual(got, []time.Duration{7 * time.Second}) {
 			t.Errorf("slept %v", got)
 		}
@@ -680,7 +680,7 @@ func TestEvaluateOpenRouterRetriesAndChain(t *testing.T) {
 		cfg.OpenRouterEvalFallback = ""
 		r := newRig(t, cfg)
 		r.router.reply = orSeq(chatCompletion(primary, "   "))
-		res := r.s.Evaluate(context.Background(), twoMessages(), false)
+		res := r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()})
 		if r.router.count() != 3 || res.Status != domain.RunAIFailed || res.DayVerdictError != errEmptyResponse {
 			t.Errorf("calls %d res %+v", r.router.count(), res)
 		}
@@ -696,7 +696,7 @@ func TestEvaluateOpenRouterRetriesAndChain(t *testing.T) {
 		r := newRig(t, cfg)
 		empty := &openrouter.Response{Status: 200, Body: []byte(`{"model":"` + primary + `","choices":[]}`)}
 		r.router.reply = orSeq(empty, chatCompletion(primary, dayAnswer))
-		if res := r.s.Evaluate(context.Background(), twoMessages(), false); res.Status != domain.RunParsed || r.router.count() != 2 {
+		if res := r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()}); res.Status != domain.RunParsed || r.router.count() != 2 {
 			t.Errorf("res %+v calls %d", res, r.router.count())
 		}
 	})
@@ -727,7 +727,7 @@ func TestEvaluateOpenRouterParseFailures(t *testing.T) {
 				}
 				return chatCompletion(fallback, dayAnswer), nil
 			}
-			res := r.s.Evaluate(context.Background(), twoMessages(), false)
+			res := r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()})
 			if got := r.router.models(t); !reflect.DeepEqual(got, []string{primary, fallback}) || res.Status != domain.RunParsed || res.ActualModel != fallback {
 				t.Errorf("models %v res %+v", got, res)
 			}
@@ -742,7 +742,7 @@ func TestEvaluateOpenRouterParseFailures(t *testing.T) {
 		cfg.OpenRouterEvalFallback = ""
 		r := newRig(t, cfg)
 		r.router.reply = orSeq(garbage[0].resp)
-		res := r.s.Evaluate(context.Background(), twoMessages(), false)
+		res := r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()})
 		if res.Status != domain.RunParseFailed || res.ActualModel != "actual/served-model" || res.RequestedModel != primary || r.router.count() != 1 {
 			t.Errorf("res %+v calls %d", res, r.router.count())
 		}
@@ -760,7 +760,9 @@ func TestBreaker(t *testing.T) {
 	cfg.AnthropicKey = ""
 	cfg.OpenRouterEvalFallback = ""
 
-	fail := func(r *rig) domain.EvalResult { return r.s.Evaluate(context.Background(), twoMessages(), false) }
+	fail := func(r *rig) domain.EvalResult {
+		return r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()})
+	}
 
 	t.Run("five failures open it for two minutes", func(t *testing.T) {
 		r := newRig(t, cfg)
@@ -836,7 +838,7 @@ func TestBreaker(t *testing.T) {
 			return nil, ctx.Err()
 		}
 		for range 6 {
-			r.s.Evaluate(ctx, twoMessages(), false)
+			r.s.Evaluate(ctx, domain.EvalRequest{Messages: twoMessages()})
 		}
 		if r.s.breakerOpen() || r.s.failures != 0 {
 			t.Errorf("open %v, failures %d", r.s.breakerOpen(), r.s.failures)
@@ -852,7 +854,7 @@ func TestEvaluateStopsWhenCancelled(t *testing.T) {
 		cancel()
 		return nil, ctx.Err()
 	}
-	res := r.s.Evaluate(ctx, twoMessages(), false)
+	res := r.s.Evaluate(ctx, domain.EvalRequest{Messages: twoMessages()})
 	if res.Status != domain.RunAIFailed || r.router.count() != 0 || len(r.claude.calls) != 1 {
 		t.Errorf("res %+v, claude %d, openrouter %d", res, len(r.claude.calls), r.router.count())
 	}
@@ -863,7 +865,7 @@ func TestEvaluateStopsWhenCancelled(t *testing.T) {
 
 func TestEvaluateEmptyDay(t *testing.T) {
 	r := newRig(t, Config{})
-	res := r.s.Evaluate(context.Background(), nil, false)
+	res := r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: nil})
 	if res.Status != domain.RunEmpty || len(res.Scores) != 0 || res.Usage == nil {
 		t.Errorf("res = %+v", res)
 	}
@@ -875,7 +877,7 @@ func TestRequestIDIsSharedByEveryAttempt(t *testing.T) {
 	r := newRig(t, fullConfig())
 	r.claude.reply = claudeSeq(&claude.APIError{Status: 200, Type: "overloaded_error"})
 	r.router.reply = orSeq(timeoutErr(), chatCompletion("openai/gpt-6-luna", dayAnswer))
-	res := r.s.Evaluate(context.Background(), twoMessages(), false)
+	res := r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()})
 	if res.RequestID != testRequestID || len(r.audit.recs) != 4 {
 		t.Fatalf("id %q, %d records", res.RequestID, len(r.audit.recs))
 	}
@@ -906,7 +908,7 @@ func TestEvaluateDetectsLanguage(t *testing.T) {
 
 	r := newRig(t, cfg)
 	r.router.reply = orSeq(chatCompletion("openai/gpt-6-luna", answer))
-	res := r.s.Evaluate(context.Background(), twoMessages(), true)
+	res := r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages(), DetectLanguage: true})
 	if res.LanguageChoice == nil || *res.LanguageChoice != (domain.LanguageChoice{ChatLanguage: "Ukrainian", InterfaceLanguage: "uk"}) {
 		t.Errorf("language = %+v", res.LanguageChoice)
 	}
@@ -924,7 +926,7 @@ func TestEvaluateDetectsLanguage(t *testing.T) {
 
 	r = newRig(t, cfg)
 	r.router.reply = orSeq(chatCompletion("openai/gpt-6-luna", answer))
-	res = r.s.Evaluate(context.Background(), twoMessages(), false)
+	res = r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()})
 	if res.LanguageChoice != nil || strings.Contains(string(r.router.docs[0]), "interface_language") {
 		t.Errorf("language asked for or returned without a request: %+v", res.LanguageChoice)
 	}
@@ -939,7 +941,7 @@ func TestAuditRecordsOfOpenRouter(t *testing.T) {
 	cfg.OpenRouterEvalFallback = ""
 	r := newRig(t, cfg)
 	r.router.reply = orSeq(&openrouter.StatusError{Status: 429, Snippet: `{"error":"slow down"}`}, chatCompletion("openai/gpt-6-luna", dayAnswer))
-	r.s.Evaluate(context.Background(), twoMessages(), false)
+	r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()})
 
 	if len(r.audit.recs) != 2 {
 		t.Fatalf("%d records", len(r.audit.recs))
@@ -979,7 +981,7 @@ func TestAuditRecordsOfOpenRouter(t *testing.T) {
 		t.Errorf("result = %v", rec["result"])
 	}
 	system := sub(t, rec, "request", "body", "messages").([]any)[0].(map[string]any)["content"].(string)
-	if !strings.Contains(system, "use ONLY `i`") {
+	if !strings.Contains(system, "quote curator") {
 		t.Error("the system prompt is not in the audit body")
 	}
 	if got := string(r.audit.recs[1]); !strings.Contains(got, `"result":{"status":"parsed","actual_model":"openai/gpt-6-luna","score_count":2,"quote_choice":{"primary_id":1,"context_ids":[1,2],"context_needed":true},"day_verdict":{"should_publish":true,"reason_code":"worthy","reason_text":"fun"},"language_choice":null,"day_verdict_error":null}`) {
@@ -995,7 +997,7 @@ func TestAuditFailureIsLoggedNotFatal(t *testing.T) {
 	r := newRig(t, cfg)
 	r.audit.err = errors.New("disk full")
 	r.router.reply = orSeq(chatCompletion("openai/gpt-6-luna", dayAnswer))
-	if res := r.s.Evaluate(context.Background(), twoMessages(), false); res.Status != domain.RunParsed {
+	if res := r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()}); res.Status != domain.RunParsed {
 		t.Errorf("res = %+v", res)
 	}
 	if !strings.Contains(r.logs.String(), "audit record not written") || !strings.Contains(r.logs.String(), "disk full") {
@@ -1009,7 +1011,7 @@ func TestErrorTextsAreRedacted(t *testing.T) {
 	r := newRig(t, fullConfig())
 	r.claude.reply = claudeSeq(&claude.APIError{Status: 401, Type: "authentication_error", Message: "invalid x-api-key sk-ant-test-key"})
 	r.router.reply = orSeq(&openrouter.StatusError{Status: 400, Snippet: "bad key or-test-key"}, &openrouter.StatusError{Status: 400, Snippet: "bad key or-test-key"})
-	r.s.Evaluate(context.Background(), twoMessages(), false)
+	r.s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()})
 	for i, rec := range r.audit.recs {
 		if strings.Contains(string(rec), "sk-ant-test-key") {
 			t.Errorf("record %d has the Anthropic key", i)

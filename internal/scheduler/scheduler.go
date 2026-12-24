@@ -108,6 +108,17 @@ type Reports interface {
 	ScrubSnapshotsOlderThan(ctx context.Context, before time.Time) (int64, error)
 }
 
+// History is the part of domain.History the daily quote uses.
+type History interface {
+	Taste(ctx context.Context, chatID int64, since time.Time, liked, ignored int) (domain.Taste, error)
+}
+
+// Pictures turns a photo of a message into the JPEG a model takes.
+// *media.Pipeline implements it.
+type Pictures interface {
+	Picture(ctx context.Context, src domain.MediaSource) ([]byte, error)
+}
+
 // Deps are the scheduler's collaborators. Groups, Messages, Quotes and Core are
 // *db.Store in the bot; Evaluator is *ai.Service and Sender *telegram.Client.
 type Deps struct {
@@ -117,10 +128,14 @@ type Deps struct {
 	Core      Core
 	Reports   Reports
 	Evaluator domain.Evaluator
-	Sender    domain.Sender
-	Signer    deeplink.Signer
-	Log       *slog.Logger
-	Now       func() time.Time // nil = time.Now
+	// History is what the group reacted to before; nil teaches the model nothing.
+	History History
+	// Pictures loads photos for the model; nil shows it none.
+	Pictures Pictures
+	Sender   domain.Sender
+	Signer   deeplink.Signer
+	Log      *slog.Logger
+	Now      func() time.Time // nil = time.Now
 }
 
 // Scheduler runs the daily quote for every active group.

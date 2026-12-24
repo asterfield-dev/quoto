@@ -238,7 +238,7 @@ func Pick(d Day, res domain.EvalResult) Evaluation {
 	if v, ok := scores[best.ID]; ok {
 		ev.Breakdown.AI = v
 	}
-	if fallback != nil && fallback.ID != best.ID {
+	if fallback != nil && fallback.ID != best.ID && !res.Final {
 		ev.Breakdown.BestText = ResolvedText(*fallback)
 	}
 	ev.Context = validContext(res.QuoteChoice, d.Messages, best)

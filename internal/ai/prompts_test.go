@@ -28,7 +28,6 @@ func TestPromptsMatchPython(t *testing.T) {
 		file string
 		got  string
 	}{
-		{"day_prompt.txt", dayPrompt},
 		{"injection_guard.txt", injectionGuard},
 		{"language_detection_prompt.txt", languageDetectionPrompt},
 		{"image_description_prompt.txt", imageDescriptionPrompt},
@@ -45,25 +44,19 @@ func TestPromptsMatchPython(t *testing.T) {
 	}
 }
 
-// doc section 6 "Prompts": the two spaces and the missing one.
+// doc section 6 "Prompts": the spaces the prompts start with.
 func TestPromptQuirksArePreserved(t *testing.T) {
-	if !strings.Contains(dayPrompt, `<0-10>}]}.Keep reason_text under 160 characters.`) {
-		t.Error("the space after `}]}.` was added: the Python prompt does not have it")
-	}
 	for name, p := range map[string]string{"injection guard": injectionGuard, "language detection": languageDetectionPrompt} {
 		if !strings.HasPrefix(p, " ") {
 			t.Errorf("%s prompt must start with a space", name)
 		}
-	}
-	if dayPrompt[0] == ' ' {
-		t.Error("the day prompt does not start with a space")
 	}
 }
 
 // tests/test_ai.py::test_injection_guard_appended_to_system_prompt (AI-23), and
 // AI-01: the system prompt carries what the model has to be told.
 func TestPromptContents(t *testing.T) {
-	for _, want := range []string{"use ONLY `i`", "quote curator", "should_publish", "context_ids", "never choose a sticker as `primary_id`"} {
+	for _, want := range []string{"only ever `i` values", "quote curator", "should_publish", "context_ids", "never the quoted message", "HISTORY", "THE REMARK"} {
 		if !strings.Contains(dayPrompt, want) {
 			t.Errorf("day prompt lacks %q", want)
 		}

@@ -80,15 +80,30 @@ type EvalResult struct {
 	DayVerdictError string
 	QuoteChoice     *QuoteChoice
 	LanguageChoice  *LanguageChoice
-	Usage           *TokenUsage
+	// Final says the pick was made by comparing the best moments with each other,
+	// so the first scores are no longer an opinion on which one is best.
+	Final bool
+	Usage *TokenUsage
 }
 
-// Evaluator scores a day's messages. One call per group per day.
+// EvalRequest is a day to be judged.
+type EvalRequest struct {
+	Messages []EvalMessage
+	// DetectLanguage adds the chat-language question to the same request.
+	DetectLanguage bool
+	// Taste is what the group reacted to before.
+	Taste Taste
+	// Picture returns the photo of a message as a JPEG, by messages.id. It is nil
+	// when the group's pictures must not leave for a model.
+	Picture func(ctx context.Context, id int64) ([]byte, error)
+}
+
+// Evaluator judges a day's messages. One call per group per day.
 type Evaluator interface {
 	// Evaluate asks the models, Claude first and OpenRouter after it, for scores,
-	// a day verdict and a quote choice. detectLanguage adds the chat-language
-	// question to the same request.
-	Evaluate(ctx context.Context, msgs []EvalMessage, detectLanguage bool) EvalResult
+	// a day verdict and a quote choice. When Claude answered, it is asked once
+	// more to choose among the best moments with their pictures in front of it.
+	Evaluate(ctx context.Context, req EvalRequest) EvalResult
 }
 
 // MediaDescribeRequest is a normalised file ready for a model.

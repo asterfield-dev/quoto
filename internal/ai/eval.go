@@ -79,7 +79,8 @@ type evalRun struct {
 // always returns a result: a run that failed has every message scored 0.5 in
 // input order and DayVerdictError set, so the caller can tell a technical
 // failure from a boring day.
-func (s *Service) Evaluate(ctx context.Context, msgs []domain.EvalMessage, detectLanguage bool) domain.EvalResult {
+func (s *Service) Evaluate(ctx context.Context, req domain.EvalRequest) domain.EvalResult {
+	msgs, detectLanguage := req.Messages, req.DetectLanguage
 	cands := s.evalCandidates()
 	requested := s.cfg.OpenRouterEvalModel
 	if len(cands) > 0 {
@@ -101,6 +102,9 @@ func (s *Service) Evaluate(ctx context.Context, msgs []domain.EvalMessage, detec
 
 	run.requestID = s.newID()
 	run.payload = userPayload(msgs)
+	if history := historyBlock(req.Taste); history != "" {
+		run.payload = history + "DAY\n" + run.payload
+	}
 	run.system = dayPrompt + injectionGuard
 	if detectLanguage {
 		run.system += languageDetectionPrompt
@@ -116,6 +120,9 @@ func (s *Service) Evaluate(ctx context.Context, msgs []domain.EvalMessage, detec
 		}
 		if res.Status == domain.RunParsed {
 			s.breakerSuccess()
+			if c.provider == providerAnthropic && !s.oneStep {
+				res = s.final(ctx, req, res)
+			}
 			return res
 		}
 		if ctx.Err() != nil {

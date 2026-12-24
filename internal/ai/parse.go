@@ -83,7 +83,7 @@ func parseEvaluation(content string, msgs []domain.EvalMessage, detectLanguage b
 		verdict: domain.DayVerdict{
 			ShouldPublish: publish,
 			ReasonCode:    code,
-			ReasonText:    clip(strings.TrimSpace(text), maxReasonText),
+			ReasonText:    cleanRemark(text),
 		},
 		quote: parseQuote(top["quote"]),
 	}

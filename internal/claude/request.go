@@ -22,6 +22,7 @@ import (
 	"bytes"
 	"encoding/base64"
 	"encoding/json"
+	"strconv"
 )
 
 const (
@@ -164,6 +165,27 @@ func (r Request) body(stream bool) requestBody {
 // Body is the request as the audit log records it: the JSON body without the
 // transport's stream flag.
 func (r Request) Body() ([]byte, error) { return marshal(r.body(false)) }
+
+// AuditBody is Body with the bytes of the images left out: the audit log is a
+// record of what was asked, not a second copy of the chat's photos.
+func (r Request) AuditBody() ([]byte, error) {
+	messages := make([]Message, len(r.Messages))
+	for i, m := range r.Messages {
+		messages[i] = m
+		if m.Blocks == nil {
+			continue
+		}
+		messages[i].Blocks = make([]Block, len(m.Blocks))
+		for j, b := range m.Blocks {
+			if b.image {
+				b.data = "[" + strconv.Itoa(len(b.data)) + " base64 characters left out]"
+			}
+			messages[i].Blocks[j] = b
+		}
+	}
+	r.Messages = messages
+	return r.Body()
+}
 
 // marshal is json.Marshal without HTML escaping, which would turn the < and >
 // in the prompts into \u003c and \u003e.

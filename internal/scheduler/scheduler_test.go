@@ -1108,6 +1108,59 @@ func TestPublishCopiesAMediaMessage(t *testing.T) {
 	}
 }
 
+type fakeHistory struct {
+	taste domain.Taste
+	since time.Time
+	err   error
+}
+
+func (f *fakeHistory) Taste(_ context.Context, _ int64, since time.Time, _, _ int) (domain.Taste, error) {
+	f.since = since
+	return f.taste, f.err
+}
+
+type fakePictures struct{ asked []domain.MediaSource }
+
+func (f *fakePictures) Picture(_ context.Context, src domain.MediaSource) ([]byte, error) {
+	f.asked = append(f.asked, src)
+	return []byte("jpeg"), nil
+}
+
+// The model gets what the group liked, and its photos only when the group lets
+// media be analysed.
+func TestEvaluatorGetsTasteAndPictures(t *testing.T) {
+	run := func(t *testing.T, media *bool, historyErr error) (domain.EvalRequest, *fakePictures) {
+		h := newHarness(t)
+		h.addGroup(chatA, func(g *domain.GroupSettings) { g.MediaAnalysis = media })
+		h.fill(chatA, 10)
+		h.setMessage(chatA, 10, func(m *domain.WindowMessage) {
+			m.ContentType, m.Media = domain.ContentPhoto, &domain.MediaSnapshot{FileID: "P", MimeType: "image/jpeg"}
+		})
+		pictures := &fakePictures{}
+		h.sched.d.Pictures = pictures
+		h.sched.d.History = &fakeHistory{taste: domain.Taste{Liked: []domain.PastQuote{{ID: 7}}}, err: historyErr}
+		h.run()
+		if h.store.quote(t, chatA, day27).DecisionStatus != domain.StatusPublished {
+			t.Error("the day was not published")
+		}
+		return h.eval.call(0).req, pictures
+	}
+
+	req, pictures := run(t, nil, nil)
+	if len(req.Taste.Liked) != 1 || req.Picture == nil {
+		t.Fatalf("request %+v", req)
+	}
+	if _, err := req.Picture(context.Background(), 10); err != nil || len(pictures.asked) != 1 || pictures.asked[0].FileID != "P" {
+		t.Errorf("picture %v %+v", err, pictures.asked)
+	}
+	if _, err := req.Picture(context.Background(), 9); err == nil {
+		t.Error("a text message has no photo")
+	}
+	if req, _ := run(t, ptr(false), errors.New("db down")); req.Picture != nil || len(req.Taste.Liked) != 0 {
+		t.Errorf("request %+v", req)
+	}
+}
+
 // A quote whose context has a photo goes out as a rich message that shows it.
 func TestPublishRichPost(t *testing.T) {
 	setup := func(t *testing.T) *harness {
