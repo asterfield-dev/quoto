@@ -75,3 +75,11 @@ func TestTruncateWords(t *testing.T) {
 		}
 	}
 }
+
+func TestLinesCutsPastedLogs(t *testing.T) {
+	log := "a\n\nb\nc\nd"
+	got := Lines([]domain.ContextEntry{{Author: "A", Text: log}, {Author: "A", Text: log, IsPrimary: true}, {Author: "A", Text: "a\nb"}}, "en")
+	if got[0].Text != "a\nb\nc…" || got[1].Text != log || got[2].Text != "a\nb" {
+		t.Errorf("%+v", got)
+	}
+}

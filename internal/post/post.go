@@ -18,6 +18,8 @@ const (
 	// ContextLimit cuts a line that only leads up to the quote: a forwarded
 	// article must not bury the reply to it.
 	ContextLimit = 200
+	// contextRows cuts it by height: a pasted log is short rows, and many.
+	contextRows = 3
 	// QuoteLimit cuts the quoted line itself.
 	QuoteLimit = 900
 )
@@ -38,13 +40,17 @@ func (l Line) embeddable() bool {
 }
 
 // Lines reads a stored context. A line without an author is "Anonymous" in lang,
-// and one with neither words nor a file is left out.
+// one with neither words nor a file is left out, and one that only leads up to
+// the quote keeps its first rows.
 func Lines(entries []domain.ContextEntry, lang string) []Line {
 	var lines []Line
 	for _, e := range entries {
 		text, kind := e.Shown()
 		if text == "" && kind == "" {
 			continue
+		}
+		if !e.IsPrimary {
+			text = firstRows(text, contextRows)
 		}
 		author := e.Author
 		if author == "" {
@@ -53,6 +59,22 @@ func Lines(entries []domain.ContextEntry, lang string) []Line {
 		lines = append(lines, Line{Author: author, Text: text, Kind: kind, FileID: e.FileID, Primary: e.IsPrimary})
 	}
 	return lines
+}
+
+// firstRows keeps the first n rows of a text that are not blank. A text without
+// blank rows and short enough comes back as it is.
+func firstRows(s string, n int) string {
+	var rows []string
+	for row := range strings.SplitSeq(s, "\n") {
+		if strings.TrimSpace(row) == "" {
+			continue
+		}
+		if len(rows) == n {
+			return strings.Join(rows, "\n") + "…"
+		}
+		rows = append(rows, row)
+	}
+	return strings.Join(rows, "\n")
 }
 
 // Embeds says a rich message would show at least one file of the lines.

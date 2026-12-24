@@ -80,13 +80,17 @@ and once a minute checks whether any group's day has closed.
 ```text
 messages + reactions -> day window (cutoff to cutoff, group time zone)
   -> images described by Claude, video and audio by OpenRouter, cached by perceptual hash
-  -> one evaluation call to Claude: score every message, judge the whole day
+  -> Claude reads the whole day and shortlists up to ten moments
+  -> Claude compares them with their photos and picks one, or calls the day boring
   -> publish and pin the quote, or post the boring-day notice, or stay silent
   -> delete the day's messages
 ```
 
-The quote is chosen by the AI score. Reactions are sent along as context, and
-message length is kept only for the "Details" view. A group with no saved
+The AI picks the quote. Reactions are sent along as context, and so are earlier
+quotes of the group that got many reactions or none, so that the choice follows
+what this chat laughs at. Message length is kept only for the "Details" view. On
+31 December a group with at least twenty quotes that year gets a recap: the quote
+of the year and a few nominations. A group with no saved
 language gets one picked once by the same evaluation call, from the language
 the chat actually writes in. Messages that contain `#quoto`, Quoto's own posts
 among them, are left out of the day.
@@ -107,7 +111,9 @@ Quoto reads a whole group chat, so this part matters most.
 
 - Message text, captions, media descriptions and author names for the day go
   to Claude through the Anthropic API to pick the quote, and photos, images
-  and stickers go there to be described. Anthropic does not train on API data
+  and stickers go there to be described. Photos of the best moments are shown to
+  it again for the final choice. Earlier published quotes go along with the day,
+  and all of the year's go for the recap. Anthropic does not train on API data
   and deletes it within 30 days; it keeps longer only what its safety systems
   flag as a policy violation.
 - Video, video messages, voice messages and audio go to

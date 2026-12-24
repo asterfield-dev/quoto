@@ -29,6 +29,18 @@ default, and production-minded.
   OpenRouter, because Claude takes neither. Every eval request body and raw
   response, from either provider, is written to `logs/ai_audit.jsonl` and kept
   for seven days.
+- The day is judged in two steps (`internal/ai/prompts_day.go`, `final.go`): the
+  first scores the whole day, the second sees the best moments with their photos
+  and picks; if it fails, the first pick stands. Both get `domain.Taste`, the
+  group's quotes with and without reactions (`quotes.post_reactions`, NULL is
+  "never counted"). The audit log names the later questions in `step`: `final`,
+  `recap_shortlist`, `recap`. Photos are left out of its request bodies.
+- `reason_text` is a joke printed on the details card, not an explanation. Do not
+  turn it back into one.
+- The year recap (`internal/scheduler/recap.go`, `internal/post/recap.go`,
+  `ai.Service.Recap`) goes out from 18:00 on 31 December to noon on 1 January. Its
+  row in `recaps` is claimed right before the send and an unknown outcome is never
+  retried. `quoto recap-preview -chat ID -to ID` sends one elsewhere without a row.
 - Every Claude request carries `fallbacks: "default"` (beta
   `server-side-fallback-2026-07-01`): a safety decline is re-run in the same
   call on the model Anthropic recommends, and `actual_model` names the one that
@@ -69,7 +81,7 @@ default, and production-minded.
 
 - `/start` is the only command. Everything else is inline buttons.
 - The bot collects messages silently between two daily cutoffs and publishes at
-  most one quote per group per day.
+  most one quote per group per day. The year recap is the one other post.
 - Fewer than ten messages in a day is skipped silently, never announced.
 - A day the AI judges unremarkable gets a boring-day notice, not a weak quote.
   Do not add a fallback that forces a quote out of a flat day.

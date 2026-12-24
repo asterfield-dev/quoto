@@ -16,6 +16,21 @@ only adds, and the previous release runs on the new schema.
 
 ### Added
 
+- **A year recap.** On 31 December from 18:00 by the group's clock, a group with
+  at least twenty quotes published that year gets one post: the quote of the
+  year, up to six nominations with titles and remarks written for them, who was
+  quoted most, and a slideshow of other photos and videos. Claude goes through
+  every quote of the year, shortlists thirty, then decides with the photos in
+  front of it. There is no vote. It is sent once, silently, and pinned where
+  quotes are pinned; the bot does not unpin it. A year of 264 quotes cost $0.26
+  without photos.
+- `quoto recap-preview -chat <group> -to <chat>` writes the recap of the current
+  year, sends it to another chat and records nothing. Run it inside the bot's
+  container.
+- **The bot learns from the chat's reactions.** It counts reactions on its own
+  posts and shows the model which quotes of the last 180 days the chat liked
+  and which it passed over. Counting starts with this release, so older quotes
+  are unknown and a group starts without a history.
 - **Photos, videos, GIFs and voice messages stand in the quote itself.** A
   dialogue with a file in it is posted as a rich message that shows the file
   where it was in the chat; before, the post printed the description written for
@@ -24,12 +39,23 @@ only adds, and the previous release runs on the new schema.
 
 ### Changed
 
+- **The quote is chosen in two steps.** The first reads the whole day and
+  shortlists up to ten moments; the second compares them as finished posts, with
+  the real photos, and picks. Moments with a photo or a video win over a line
+  that is about as funny. If the second step fails, the first one's choice
+  stands. A day costs $0.05 to $0.18 instead of about $0.09.
+- **The text about the choice is a joke, not a review.** Details used to explain
+  why a quote is funny; now there is a one-line remark, or nothing when the
+  model has no good one. The "AI choice" line is gone for quotes picked this way.
+- Photos of the shortlisted moments go to Claude with the final question, unless
+  the group switched media analysis off. Video and audio still go only through
+  OpenRouter.
 - The post has no stars any more: nearly every quote had four. The model's score
   is still on the details card.
-- A long message that only leads up to the quote is cut to 200 characters.
+- A long message that only leads up to the quote is cut to 200 characters
+  and three rows.
 - Statistics and the details card name a file ("photo") and no longer print its
   description, for old quotes as well.
-
 - **Claude Opus 5.6 picks the quote**, at `high` effort instead of `medium`, and
   Claude Sonnet 5.6 describes photos, images and stickers. Prices per token are
   the same as before. The defaults of `ANTHROPIC_EVAL_MODEL`,

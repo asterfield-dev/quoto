@@ -23,7 +23,7 @@ const funnyRules = `WHAT IS FUNNY
 Ask one question: would people from this chat laugh out loud at it, or send it to a friend? Not whether it could be called humour.
 What works: an unexpected turn; a reply with perfect timing; confident nonsense said in earnest; an accidental double meaning; someone giving themselves away; a running joke of the chat reaching a new level; a photo or a video whose caption, or the answer to it, lands.
 What does not work, however often it looks like humour: swearing or an insult with no idea behind it; routine sarcasm; a dry or weird word that is merely unusual; a funny subject without a funny line; a joke, meme text or news that was forwarded and not made here; anything that needs a paragraph of explanation.
-Photos, videos, GIFs and voice messages: the post shows the file itself, so people see what the chat saw. Such moments get the most laughs. When a moment with a file is about as funny as a text line, take the one with the file. If ` + "`desc`" + ` starts with "Файл:", nobody has looked inside the file: count on it only when the answers or the reactions show that the chat laughed.
+Photos, videos, GIFs and voice messages: the post shows the file itself, so people see what the chat saw. Such moments get the most laughs. When a moment with a file is about as funny as a text line, take the one with the file. A meme picture from the internet is a reposted joke: it counts only when its caption or the answers to it are the funny part. If ` + "`desc`" + ` starts with "Файл:", nobody has looked inside the file: count on it only when the answers or the reactions show that the chat laughed.
 Evidence: laughing reactions from several people are the strongest sign, stronger than your own taste. Laughter in the next messages ("ахаха", "ору", "lol") counts the same. No reactions proves nothing.
 
 HOW MUCH TO SHOW
@@ -35,7 +35,7 @@ SCORE, 0 TO 10
 // remarkRules is for reason_text, which people read under the quote.
 const remarkRules = `THE REMARK
 ` + "`reason_text`" + ` is a remark people read under the quote. Write it in the main language of the chat, as the wittiest friend in it who has just read the quote: one line, at most 90 characters, that adds a joke of its own, such as an absurd conclusion, a deadpan aside or the next step of the same logic.
-Never explain why the quote is funny or was picked. Never retell, describe, praise or rate it. No words of a critic, in any language: dry, absurd, ironic, local, contrast, punchline, meme, quotable. No emoji, no quotation marks, no moralising. Do not mock a person harder than the quote already does.
+Never explain why the quote is funny or was picked. Never retell, describe, praise or rate it. No words of a critic, in any language: dry, absurd, ironic, local, contrast, punchline, meme, quotable. No emoji, no quotation marks, no moralising. No politics, war or death the quote itself does not joke about. Do not mock a person harder than the quote already does.
 Quote: «я не опаздываю, я задерживаюсь». Bad: «Сухая отговорка, абсурдно и жизненно». Good: «Зарплата, кстати, тоже задерживается».
 Quote: a photo of a burnt pan, «ужин почти готов». Bad: «Смешной контраст подписи и фото». Good: «Пожарные уже накрывают на стол».
 If nothing good comes to mind, return an empty string: silence beats a weak joke.`
