@@ -98,10 +98,12 @@ type Messages interface {
 	DeleteOlderThan(ctx context.Context, t time.Time) (int64, error)
 }
 
-// Reactions is quoto.reactions.
+// Reactions is quoto.reactions, and quotes.post_reactions for the bot's own
+// posts.
 type Reactions interface {
 	// SyncAbsolute replaces a message's reactions with counts (from
-	// message_reaction_count). A message that is not stored is ignored.
+	// message_reaction_count). A message that is neither stored nor a quote
+	// the bot posted is ignored.
 	SyncAbsolute(ctx context.Context, chatID, messageID int64, counts map[string]int) error
 	// ApplyDelta adds deltas (from message_reaction): a count that reaches zero
 	// deletes its row.

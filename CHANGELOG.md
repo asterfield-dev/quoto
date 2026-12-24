@@ -11,6 +11,9 @@ See [`docs/versioning.md`](docs/versioning.md) for what the numbers mean and
 
 ## Unreleased
 
+Migration `004_recaps` adds `quotes.post_reactions` and the table `recaps`. It
+only adds, and the previous release runs on the new schema.
+
 ### Added
 
 - **Photos, videos, GIFs and voice messages stand in the quote itself.** A
