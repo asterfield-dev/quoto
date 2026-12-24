@@ -11,17 +11,7 @@ See [`docs/versioning.md`](docs/versioning.md) for what the numbers mean and
 
 ## Unreleased
 
-## v1.1.0-rc.2 - 2026-12-24
-
-The first candidate that was published; `v1.1.0-rc.1` stopped at the
-vulnerability scan. Everything listed there is in this build.
-
-### Security
-
-- Built with Go 1.26.12, which fixes GO-2026-7049, GO-2026-7051 and GO-2026-7052
-  in `net/http`. `govulncheck` finds the bot reaching all three.
-
-## v1.1.0-rc.1 - 2026-12-24
+## v1.1.0 - 2026-12-24
 
 Quotes show the photo or the video itself, the choice follows what the chat
 laughs at, and the year ends with a recap.
@@ -81,6 +71,11 @@ laughs at, and the year ends with a recap.
   and who gets it are the same, so an acceptance of 1.2 still counts and nobody
   has to accept again.
 
+### Security
+
+- Built with Go 1.26.12, which fixes GO-2026-7049, GO-2026-7051 and GO-2026-7052
+  in `net/http`. `govulncheck` finds the bot reaching all three.
+
 ### Upgrade Notes
 
 - **Migration `004_recaps`** adds `quotes.post_reactions` and the table `recaps`.
@@ -89,6 +84,23 @@ laughs at, and the year ends with a recap.
 - No new environment variables.
 - Reactions on posts from before this release are unknown to the bot. They can be
   filled in by hand in `quotes.post_reactions`.
+
+### Known Limitations
+
+- `v1.1.0-rc.2` ran on the test bot: the migration, one full day with a photo and
+  a video, the rich post and a recap preview. The boring-day path was checked by
+  the unit tests only. No recap has gone out by the clock yet; the first is due on
+  31 December.
+- A recap is sent to every group that qualifies; there is no switch for it.
+
+## v1.1.0-rc.2 - 2026-12-24
+
+The first published candidate for v1.1.0, with the same contents.
+
+## v1.1.0-rc.1 - 2026-12-24
+
+Tagged but never published: the vulnerability scan stopped it, and
+`v1.1.0-rc.2` is the same code on Go 1.26.12.
 
 ## v1.0.3 - 2026-11-30
 
