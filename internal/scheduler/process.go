@@ -264,27 +264,37 @@ func (s *Scheduler) newQuote(g domain.GroupSettings, w domain.Window, ev scoring
 		DecisionReason: ev.ReasonText,
 		OperationError: operationError,
 	}
-	if g.ContextEnabled() {
-		n.Context = contextEntries(ev, names, lang)
+	context := ev.Context
+	if !g.ContextEnabled() || len(context) == 0 {
+		// The quote alone; it is stored only when it has a file to show.
+		context = []domain.WindowMessage{*best}
 	}
+	n.Context = contextEntries(context, best.ID, names, lang)
 	return n
 }
 
 // contextEntries is the snapshot of the context messages as the post will show
 // them. A person core has no name for is "Anonymous" in the group's language.
-func contextEntries(ev scoring.Evaluation, names map[int64]string, lang string) []domain.ContextEntry {
-	entries := make([]domain.ContextEntry, 0, len(ev.Context))
-	for _, m := range ev.Context {
+func contextEntries(messages []domain.WindowMessage, primaryID int64, names map[int64]string, lang string) []domain.ContextEntry {
+	entries := make([]domain.ContextEntry, 0, len(messages))
+	for _, m := range messages {
 		author, ok := names[m.UserID]
 		if !ok {
 			author = i18n.T(lang, "common.anonymous")
 		}
-		entries = append(entries, domain.ContextEntry{
+		e := domain.ContextEntry{
 			MessageID: m.MessageID,
 			Author:    author,
 			Text:      scoring.ResolvedText(m),
-			IsPrimary: m.ID == ev.Best.ID,
-		})
+			IsPrimary: m.ID == primaryID,
+		}
+		if kind := contentTypeOf(m); domain.IsMedia(kind) {
+			e.Kind, e.Caption = kind, m.Caption
+			if m.Media != nil {
+				e.FileID = m.Media.FileID
+			}
+		}
+		entries = append(entries, e)
 	}
 	return entries
 }

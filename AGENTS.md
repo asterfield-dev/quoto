@@ -54,9 +54,16 @@ default, and production-minded.
   (`/api/v1/endpoints/zdr`). `google/gemini-2.5-flash-lite` has none, which was
   the hourly 404 before the rewrite.
 - `TELEGRAM_BOT_API_BASE_URL` points the bot at our own Bot API server. Empty
-  means api.telegram.org, and then the Bot API 10.3 methods do not exist: the
-  user agreement drops from rich Markdown to HTML. `internal/bot` probes
-  `sendRichMessage` at startup and says which one it got.
+  means api.telegram.org, and then the user agreement is shown as HTML and not
+  as rich Markdown. `internal/bot` probes `sendRichMessage` on our own server at
+  startup and says which one it got.
+- A quote whose dialogue has a file goes out through `sendRichMessage`, which
+  api.telegram.org has as well, with the file in its place (`internal/post`,
+  `telegram.SendRich`). Photos, videos, GIFs, voice and audio go by `file_id`;
+  Telegram refuses a video message or a picture document there, so those are
+  downloaded and uploaded again. A refused rich post falls back to a copy or to
+  text. Media descriptions are for the model only: everything that prints a
+  stored text goes through `domain.SplitCanonical` or `internal/post`.
 
 ## Product Boundaries
 

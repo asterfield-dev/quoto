@@ -99,7 +99,7 @@ func TestTickPublishesTheDay(t *testing.T) {
 	post := h.onlySent(chatA)
 	wantText := "🏆 <b>Quote of the Day</b>\n\n" +
 		"<blockquote><i>«line 10»</i>\n— <b>User 10</b></blockquote>\n\n" +
-		"<i>★★★★★</i> · 4 ❤️ · 27 March\n\n" +
+		"4 ❤️ · 27 March\n\n" +
 		"<a href='https://t.me/c/1234567890/110'>Original</a> · <a href='" + h.detailsLink(1) + "'>Details</a> · #quoto"
 	if post.text != wantText || post.copyOf != 0 {
 		t.Errorf("post:\n got %q\nwant %q", post.text, wantText)
@@ -1093,7 +1093,7 @@ func TestPublishCopiesAMediaMessage(t *testing.T) {
 	if post.copyOf != 57 {
 		t.Fatalf("not a copy of message 57: %+v", post)
 	}
-	if !strings.HasPrefix(post.text, "🏆 <b>Photo of the Day</b>\n\n<blockquote><i>«photo: кот на клавиатуре»</i>\n— <b>User 10</b></blockquote>") {
+	if !strings.HasPrefix(post.text, "🏆 <b>Photo of the Day</b>\n\n<blockquote>— <b>User 10</b></blockquote>") {
 		t.Errorf("caption = %q", post.text)
 	}
 	if !strings.Contains(post.text, "<a href='https://t.me/c/1234567890/57'>Original</a>") {
@@ -1105,6 +1105,82 @@ func TestPublishCopiesAMediaMessage(t *testing.T) {
 	}
 	if !reflect.DeepEqual(h.sender.pins, []int64{101}) {
 		t.Errorf("pins = %v", h.sender.pins)
+	}
+}
+
+// A quote whose context has a photo goes out as a rich message that shows it.
+func TestPublishRichPost(t *testing.T) {
+	setup := func(t *testing.T) *harness {
+		h := newHarness(t)
+		h.addGroup(chatA)
+		h.fill(chatA, 10)
+		h.setMessage(chatA, 9, func(m *domain.WindowMessage) {
+			m.ContentType, m.Text, m.Caption = domain.ContentPhoto, "photo: Файл: photo", "мой <кот>"
+			m.Media = &domain.MediaSnapshot{Description: "кот на клавиатуре", FileID: "PHOTO"}
+		})
+		r := parsedResult(10, domain.ReasonWorthy)
+		r.QuoteChoice = &domain.QuoteChoice{PrimaryID: 10, ContextIDs: []int64{9, 10}, ContextNeeded: true}
+		h.eval.set(r)
+		return h
+	}
+
+	t.Run("the photo stands in the post", func(t *testing.T) {
+		h := setup(t)
+		h.run()
+		post := h.onlySent(chatA)
+		if !reflect.DeepEqual(post.media, []domain.RichMedia{{ID: "m0", Kind: domain.ContentPhoto, FileID: "PHOTO"}}) {
+			t.Fatalf("media = %+v", post.media)
+		}
+		want := `<h3>🏆 Quote of the Day</h3><figure><img src="tg://photo?id=m0"/><figcaption><b>User 9:</b> мой &lt;кот&gt;</figcaption></figure>` +
+			`<blockquote>line 10<cite>User 10</cite></blockquote><footer>27 March · `
+		if !strings.HasPrefix(post.text, want) {
+			t.Errorf("post = %q", post.text)
+		}
+		if q := h.store.quote(t, chatA, day27); q.DecisionStatus != domain.StatusPublished || q.OperationError != "" {
+			t.Errorf("quote = %+v", q)
+		}
+	})
+
+	t.Run("refused: the plain dialogue names the photo and hides its description", func(t *testing.T) {
+		h := setup(t)
+		h.sender.richErr = errors.New("RICH_MESSAGE_INVALID")
+		h.run()
+		post := h.onlySent(chatA)
+		if post.media != nil || !strings.Contains(post.text, "<b>User 9:</b> 📷 мой &lt;кот&gt;\n") || strings.Contains(post.text, "клавиатуре") {
+			t.Errorf("post = %+v", post)
+		}
+		q := h.store.quote(t, chatA, day27)
+		if q.DecisionStatus != domain.StatusPublished || q.OperationError != "Rich post failed, text fallback used: RICH_MESSAGE_INVALID" {
+			t.Errorf("quote = %s / %q", q.DecisionStatus, q.OperationError)
+		}
+	})
+
+	t.Run("an unknown outcome is not sent again", func(t *testing.T) {
+		h := setup(t)
+		h.sender.richErr = fmt.Errorf("sendRichMessage: %w", errUnknownOutcome)
+		h.run()
+		if n := len(h.sender.sentTo(chatA)); n != 0 {
+			t.Errorf("sent %d", n)
+		}
+		if q := h.store.quote(t, chatA, day27); q.DecisionStatus != domain.StatusPublishUnknown {
+			t.Errorf("status = %s", q.DecisionStatus)
+		}
+	})
+}
+
+// A video message takes no caption, so it goes out inside a rich post.
+func TestPublishVideoNoteAsRichPost(t *testing.T) {
+	h := newHarness(t)
+	h.addGroup(chatA)
+	h.fill(chatA, 10)
+	h.setMessage(chatA, 10, func(m *domain.WindowMessage) {
+		m.ContentType, m.Text = domain.ContentVideoNote, "video_note: Файл: video_note"
+		m.Media = &domain.MediaSnapshot{FileID: "NOTE"}
+	})
+	h.run()
+	post := h.onlySent(chatA)
+	if len(post.media) != 1 || post.copyOf != 0 || !strings.Contains(post.text, "<figcaption><b>User 10</b></figcaption>") {
+		t.Errorf("post = %+v", post)
 	}
 }
 

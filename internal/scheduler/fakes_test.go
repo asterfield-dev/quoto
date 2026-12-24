@@ -545,7 +545,9 @@ type sentMessage struct {
 	text string
 	// copyOf is the original message id of a copy; 0 for a plain message.
 	copyOf int64
-	id     int64
+	// media are the files of a rich message.
+	media []domain.RichMedia
+	id    int64
 }
 
 type reminderCall struct {
@@ -568,6 +570,8 @@ type fakeSender struct {
 	alerts    []alertCall
 
 	sendErr, copyErr, pinErr, reminderErr error
+	// richErr fails SendRich.
+	richErr error
 	// unpinErrs fails Unpin for one message id.
 	unpinErrs map[int64]error
 	// beforeSend, when set, runs at the start of SendHTML and CopyWithCaption
@@ -604,6 +608,13 @@ func (s *fakeSender) CopyWithCaption(ctx context.Context, chatID, messageID int6
 	err := s.copyErr
 	s.mu.Unlock()
 	return s.take(ctx, sentMessage{chat: chatID, text: caption, copyOf: messageID}, err)
+}
+
+func (s *fakeSender) SendRich(ctx context.Context, chatID int64, p domain.RichPost) (int64, error) {
+	s.mu.Lock()
+	err := s.richErr
+	s.mu.Unlock()
+	return s.take(ctx, sentMessage{chat: chatID, text: p.HTML, media: p.Media}, err)
 }
 
 func (s *fakeSender) Pin(_ context.Context, _, messageID int64) error {

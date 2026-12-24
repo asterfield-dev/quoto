@@ -11,7 +11,21 @@ See [`docs/versioning.md`](docs/versioning.md) for what the numbers mean and
 
 ## Unreleased
 
+### Added
+
+- **Photos, videos, GIFs and voice messages stand in the quote itself.** A
+  dialogue with a file in it is posted as a rich message that shows the file
+  where it was in the chat; before, the post printed the description written for
+  the model (`photo: ...`). Video messages work too. When Telegram refuses a rich
+  message, the quote goes out in the old form with a short label for the file.
+
 ### Changed
+
+- The post has no stars any more: nearly every quote had four. The model's score
+  is still on the details card.
+- A long message that only leads up to the quote is cut to 200 characters.
+- Statistics and the details card name a file ("photo") and no longer print its
+  description, for old quotes as well.
 
 - **Claude Opus 5.6 picks the quote**, at `high` effort instead of `medium`, and
   Claude Sonnet 5.6 describes photos, images and stickers. Prices per token are

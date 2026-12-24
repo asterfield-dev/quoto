@@ -4,7 +4,6 @@ package scoring
 
 import (
 	"reflect"
-	"strings"
 	"testing"
 
 	"github.com/asterfield-dev/quoto/internal/domain"
@@ -500,35 +499,5 @@ func TestPickContextFollowsTheChosenPrimary(t *testing.T) {
 	ev := Pick(Prepare(source, 0), res)
 	if ev.Best.ID != 3 || !reflect.DeepEqual(ids(ev.Context), []int64{1, 2, 3}) {
 		t.Fatalf("best %d context %v", ev.Best.ID, ids(ev.Context))
-	}
-}
-
-// doc §6: Python semantics (stars use banker's rounding), inventory 03 §1.5.14.
-func TestStarsRoundHalfToEven(t *testing.T) {
-	stars := func(n int) string { return strings.Repeat("★", n) + strings.Repeat("☆", 5-n) }
-
-	// The model answers 0..10; the evaluator divides by 10 and the stars multiply
-	// by 5. Values from Python's round(raw/10.0*5).
-	wantByRaw := []int{0, 0, 1, 2, 2, 2, 3, 4, 4, 4, 5}
-	for raw, want := range wantByRaw {
-		total := float64(raw) / 10.0
-		if got := (Breakdown{AI: total}).Stars(); got != stars(want) {
-			t.Errorf("raw %d (total %v): %s, want %s", raw, total, got, stars(want))
-		}
-	}
-	// Half steps checked against Python by exhaustion: the halves go to the even
-	// neighbour, which math.Round would round up.
-	halves := map[float64]int{0.5: 0, 1.5: 1, 2.5: 1, 3.5: 2, 4.5: 2, 5.5: 3, 6.5: 3, 7.5: 4, 8.5: 4, 9.5: 5}
-	for raw, want := range halves {
-		total := raw / 10.0
-		if got := (Breakdown{AI: total}).Stars(); got != stars(want) {
-			t.Errorf("raw %v (total %v): %s, want %s", raw, total, got, stars(want))
-		}
-	}
-	// Out of range stays on the scale.
-	for total, want := range map[float64]int{-0.4: 0, 1.7: 5} {
-		if got := (Breakdown{AI: total}).Stars(); got != stars(want) {
-			t.Errorf("total %v: %s, want %s", total, got, stars(want))
-		}
 	}
 }

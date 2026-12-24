@@ -9,6 +9,7 @@ import (
 
 	"github.com/asterfield-dev/quoto/internal/domain"
 	"github.com/asterfield-dev/quoto/internal/i18n"
+	"github.com/asterfield-dev/quoto/internal/post"
 )
 
 // barWidth is the width of the score bar.
@@ -56,29 +57,24 @@ func tmeLinkChat(chatID int64) (string, bool) {
 // heart count stays.
 func quoteCard(lang string, d *domain.QuoteDetail) string {
 	esc := domain.EscapeHTML
-	anonymous := i18n.T(lang, "common.anonymous")
 
 	var quote string
-	if len(d.Context) >= 2 {
-		lines := make([]string, len(d.Context))
-		for i, e := range d.Context {
-			author := e.Author
-			if author == "" {
-				author = anonymous
+	if lines := post.Lines(d.Context, lang); len(lines) >= 2 {
+		rendered := make([]string, len(lines))
+		for i, l := range lines {
+			text := esc(post.Plain(l.Text, l.Kind, lang, 0))
+			if l.Primary {
+				text = "<i>«" + text + "»</i>"
 			}
-			if e.IsPrimary {
-				lines[i] = "<b>" + esc(author) + ":</b> <i>«" + esc(e.Text) + "»</i>"
-			} else {
-				lines[i] = "<b>" + esc(author) + ":</b> " + esc(e.Text)
-			}
+			rendered[i] = "<b>" + esc(l.Author) + ":</b> " + text
 		}
-		quote = "<blockquote>" + strings.Join(lines, "\n") + "</blockquote>"
+		quote = "<blockquote>" + strings.Join(rendered, "\n") + "</blockquote>"
 	} else {
 		author := d.AuthorName
 		if author == "" {
-			author = anonymous
+			author = i18n.T(lang, "common.anonymous")
 		}
-		quote = "<blockquote><i>«" + esc(d.Text) + "»</i>\n— <b>" + esc(author) + "</b></blockquote>"
+		quote = "<blockquote><i>«" + esc(post.PlainStored(d.Text, lang)) + "»</i>\n— <b>" + esc(author) + "</b></blockquote>"
 	}
 
 	groupName := d.GroupName
@@ -113,10 +109,10 @@ func quoteCard(lang string, d *domain.QuoteDetail) string {
 	fmt.Fprintf(&sb, "<code>%s %s</code> %s/10\n", padRight(esc(model), 10), bar(d.AIScore), i18n.Score(d.AIScore*10))
 
 	if d.DecisionReason != "" {
-		fmt.Fprintf(&sb, "\n<b>%s:</b> <i>%s</i>\n", i18n.T(lang, "details.decision_reason"), esc(d.DecisionReason))
+		fmt.Fprintf(&sb, "\n💬 <i>%s</i>\n", esc(d.DecisionReason))
 	}
 	if d.AIBestText != "" {
-		fmt.Fprintf(&sb, "<b>%s:</b> <i>«%s»</i>\n", i18n.T(lang, "details.ai_choice"), esc(cutRunes(d.AIBestText, 100)))
+		fmt.Fprintf(&sb, "<b>%s:</b> <i>«%s»</i>\n", i18n.T(lang, "details.ai_choice"), esc(cutRunes(post.PlainStored(d.AIBestText, lang), 100)))
 	}
 	return sb.String()
 }

@@ -168,7 +168,7 @@ const cardEN = "<b>Day #42</b>\n" +
 	"<a href='https://t.me/c/1234567890/321'>Team &amp; Co</a> · 3 ❤️ · 20 October 2026\n\n" +
 	"<b>Total: 8.7/10</b>\n" +
 	"<code>claude-sonnet-5-5 ●●●●●○</code> 9.0/10\n\n" +
-	"<b>Decision reason:</b> <i>Funny &amp; &lt;sharp&gt;</i>\n" +
+	"💬 <i>Funny &amp; &lt;sharp&gt;</i>\n" +
 	"<b>AI choice:</b> <i>«best»</i>\n"
 
 const cardRU = "<b>День #42</b>\n" +
@@ -177,7 +177,7 @@ const cardRU = "<b>День #42</b>\n" +
 	"<a href='https://t.me/c/1234567890/321'>Team &amp; Co</a> · 3 ❤️ · 20 октября 2026\n\n" +
 	"<b>Итого: 8.7/10</b>\n" +
 	"<code>claude-sonnet-5-5 ●●●●●○</code> 9.0/10\n\n" +
-	"<b>Причина решения:</b> <i>Funny &amp; &lt;sharp&gt;</i>\n" +
+	"💬 <i>Funny &amp; &lt;sharp&gt;</i>\n" +
 	"<b>Выбор ИИ:</b> <i>«best»</i>\n"
 
 // The details card (handlers.py private_handler, test_handlers.py:58 HND-01 and
@@ -230,7 +230,7 @@ func TestQuoteCardVariants(t *testing.T) {
 		{"a model name is escaped and then padded", func(d *domain.QuoteDetail) { d.AIModel = "v/<m>" },
 			[]string{"<code>&lt;m&gt;  ●●●●●○</code>"}, nil},
 		{"no reason", func(d *domain.QuoteDetail) { d.DecisionReason = "" },
-			nil, []string{"Decision reason"}},
+			nil, []string{"💬"}},
 		{"no AI choice", func(d *domain.QuoteDetail) { d.AIBestText = "" },
 			nil, []string{"AI choice"}},
 		{"a long AI choice is cut at a hundred characters", func(d *domain.QuoteDetail) { d.AIBestText = strings.Repeat("я", 101) },
@@ -280,6 +280,10 @@ func TestQuoteCardContext(t *testing.T) {
 	ru := quoteCard("ru", d)
 	if !strings.Contains(ru, "<b>"+i18n.T("ru", "common.anonymous")+":</b> <i>«second»</i>") {
 		t.Fatalf("the anonymous label is not in the reader's language:\n%s", ru)
+	}
+	d.Context[0] = domain.ContextEntry{Author: "Ann", Text: "photo: a cat on a keyboard"}
+	if got := quoteCard("en", d); !strings.Contains(got, "<b>Ann:</b> 📷 photo\n") {
+		t.Fatalf("a photo should be named, not described:\n%s", got)
 	}
 	d.Context = d.Context[:1]
 	if got := quoteCard("en", d); !strings.Contains(got, "— <b>Ann &lt;i&gt;</b>") {

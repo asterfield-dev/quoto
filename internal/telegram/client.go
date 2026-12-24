@@ -329,7 +329,7 @@ func errorCode(e *tg.APIError) int {
 // been delivered: the answer never arrived, was unreadable, or came from a
 // server that was failing. A definite refusal (4xx, including 429) was not.
 func (c *Client) OutcomeUnknown(err error) bool {
-	if err == nil {
+	if err == nil || errors.Is(err, errNotSent) {
 		return false
 	}
 	var api *tg.APIError
