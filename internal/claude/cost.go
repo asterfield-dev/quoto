@@ -38,6 +38,8 @@ type Usage struct {
 type price struct{ in, out float64 }
 
 var prices = map[string]price{
+	"claude-opus-5-6":   {4, 20},
+	"claude-sonnet-5-6": {2, 10},
 	"claude-opus-5-5":   {4, 20},
 	"claude-sonnet-5-5": {2, 10},
 	// Where the server-side fallback can send a declined request.
@@ -51,8 +53,12 @@ const (
 	cacheReadMultiplier  = 0.1
 )
 
-// cacheReadMultipliers: Opus 5.5 reads its cache at half the usual share.
-var cacheReadMultipliers = map[string]float64{"claude-opus-5-5": 0.05}
+// cacheReadMultipliers: these models read their cache at half the usual share.
+var cacheReadMultipliers = map[string]float64{
+	"claude-opus-5-6":   0.05,
+	"claude-sonnet-5-6": 0.05,
+	"claude-opus-5-5":   0.05,
+}
 
 // Cost is the price of one set of counts on a model, in USD.
 func Cost(model string, c Counts) (cost float64, ok bool) {

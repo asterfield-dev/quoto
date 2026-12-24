@@ -1521,24 +1521,6 @@
     "ja": "合計",
     "ar": "الإجمالي"
   },
-  "details.decision_reason": {
-    "en": "Decision reason",
-    "ru": "Причина решения",
-    "uk": "Причина рішення",
-    "es": "Motivo de la decisión",
-    "fr": "Raison du choix",
-    "de": "Entscheidungsgrund",
-    "it": "Motivo della scelta",
-    "pl": "Powód decyzji",
-    "cs": "Důvod rozhodnutí",
-    "tr": "Karar gerekçesi",
-    "sv": "Skäl till valet",
-    "be": "Прычына рашэння",
-    "ca": "Motiu de la decisió",
-    "zh": "判定理由",
-    "ja": "判断の理由",
-    "ar": "سبب القرار"
-  },
   "details.ai_choice": {
     "en": "AI choice",
     "ru": "Выбор ИИ",
@@ -1899,6 +1881,168 @@
     "ja": "<b>ベスト名言</b>",
     "ar": "<b>أفضل اقتباس</b>"
   },
+  "media.photo": {
+    "en": "photo",
+    "ru": "фото",
+    "uk": "фото",
+    "es": "foto",
+    "fr": "photo",
+    "de": "Foto",
+    "it": "foto",
+    "pl": "zdjęcie",
+    "cs": "fotka",
+    "tr": "fotoğraf",
+    "sv": "foto",
+    "be": "фота",
+    "ca": "foto",
+    "zh": "照片",
+    "ja": "写真",
+    "ar": "صورة"
+  },
+  "media.image": {
+    "en": "photo",
+    "ru": "фото",
+    "uk": "фото",
+    "es": "foto",
+    "fr": "photo",
+    "de": "Foto",
+    "it": "foto",
+    "pl": "zdjęcie",
+    "cs": "fotka",
+    "tr": "fotoğraf",
+    "sv": "foto",
+    "be": "фота",
+    "ca": "foto",
+    "zh": "照片",
+    "ja": "写真",
+    "ar": "صورة"
+  },
+  "media.video": {
+    "en": "video",
+    "ru": "видео",
+    "uk": "відео",
+    "es": "vídeo",
+    "fr": "vidéo",
+    "de": "Video",
+    "it": "video",
+    "pl": "wideo",
+    "cs": "video",
+    "tr": "video",
+    "sv": "video",
+    "be": "відэа",
+    "ca": "vídeo",
+    "zh": "视频",
+    "ja": "動画",
+    "ar": "فيديو"
+  },
+  "media.animation": {
+    "en": "GIF",
+    "ru": "гифка",
+    "uk": "гіфка",
+    "es": "GIF",
+    "fr": "GIF",
+    "de": "GIF",
+    "it": "GIF",
+    "pl": "GIF",
+    "cs": "GIF",
+    "tr": "GIF",
+    "sv": "GIF",
+    "be": "гіфка",
+    "ca": "GIF",
+    "zh": "动图",
+    "ja": "GIF",
+    "ar": "صورة متحركة"
+  },
+  "media.video_note": {
+    "en": "video message",
+    "ru": "кружок",
+    "uk": "кружечок",
+    "es": "videomensaje",
+    "fr": "message vidéo",
+    "de": "Videonachricht",
+    "it": "videomessaggio",
+    "pl": "wiadomość wideo",
+    "cs": "videozpráva",
+    "tr": "görüntülü mesaj",
+    "sv": "videomeddelande",
+    "be": "кружок",
+    "ca": "videomissatge",
+    "zh": "视频消息",
+    "ja": "ビデオメッセージ",
+    "ar": "رسالة فيديو"
+  },
+  "media.voice": {
+    "en": "voice message",
+    "ru": "голосовое",
+    "uk": "голосове",
+    "es": "mensaje de voz",
+    "fr": "message vocal",
+    "de": "Sprachnachricht",
+    "it": "messaggio vocale",
+    "pl": "głosówka",
+    "cs": "hlasovka",
+    "tr": "sesli mesaj",
+    "sv": "röstmeddelande",
+    "be": "галасавое",
+    "ca": "missatge de veu",
+    "zh": "语音消息",
+    "ja": "ボイスメッセージ",
+    "ar": "رسالة صوتية"
+  },
+  "media.audio": {
+    "en": "audio",
+    "ru": "аудио",
+    "uk": "аудіо",
+    "es": "audio",
+    "fr": "audio",
+    "de": "Audio",
+    "it": "audio",
+    "pl": "audio",
+    "cs": "audio",
+    "tr": "ses dosyası",
+    "sv": "ljud",
+    "be": "аўдыя",
+    "ca": "àudio",
+    "zh": "音频",
+    "ja": "オーディオ",
+    "ar": "مقطع صوتي"
+  },
+  "media.sticker": {
+    "en": "sticker",
+    "ru": "стикер",
+    "uk": "стікер",
+    "es": "sticker",
+    "fr": "sticker",
+    "de": "Sticker",
+    "it": "sticker",
+    "pl": "naklejka",
+    "cs": "nálepka",
+    "tr": "çıkartma",
+    "sv": "klistermärke",
+    "be": "стыкер",
+    "ca": "adhesiu",
+    "zh": "贴纸",
+    "ja": "ステッカー",
+    "ar": "ملصق"
+  },
+  "media.document": {
+    "en": "file",
+    "ru": "файл",
+    "uk": "файл",
+    "es": "archivo",
+    "fr": "fichier",
+    "de": "Datei",
+    "it": "file",
+    "pl": "plik",
+    "cs": "soubor",
+    "tr": "dosya",
+    "sv": "fil",
+    "be": "файл",
+    "ca": "fitxer",
+    "zh": "文件",
+    "ja": "ファイル",
+    "ar": "ملف"
+  },
   "quote_post.titles.text": {
     "en": "🏆 <b>Quote of the Day</b>",
     "ru": "🏆 <b>Цитата дня</b>",
@@ -1988,6 +2132,96 @@
     "zh": "🏆 <b>今日最佳音频</b>",
     "ja": "🏆 <b>今日のオーディオ</b>",
     "ar": "🏆 <b>مقطع اليوم الصوتي</b>"
+  },
+  "recap.title": {
+    "en": "🎄 <b>The Best of {year}</b>",
+    "ru": "🎄 <b>Итоги {year} года</b>",
+    "uk": "🎄 <b>Підсумки {year} року</b>",
+    "es": "🎄 <b>Lo mejor de {year}</b>",
+    "fr": "🎄 <b>Le meilleur de {year}</b>",
+    "de": "🎄 <b>Das Beste aus {year}</b>",
+    "it": "🎄 <b>Il meglio del {year}</b>",
+    "pl": "🎄 <b>Podsumowanie {year} roku</b>",
+    "cs": "🎄 <b>To nejlepší z roku {year}</b>",
+    "tr": "🎄 <b>{year} yılının en iyileri</b>",
+    "sv": "🎄 <b>Det bästa från {year}</b>",
+    "be": "🎄 <b>Вынікі {year} года</b>",
+    "ca": "🎄 <b>El millor del {year}</b>",
+    "zh": "🎄 <b>{year}年度回顾</b>",
+    "ja": "🎄 <b>{year}年のまとめ</b>",
+    "ar": "🎄 <b>حصاد عام {year}</b>"
+  },
+  "recap.winner": {
+    "en": "🏆 <b>Quote of the Year</b>",
+    "ru": "🏆 <b>Цитата года</b>",
+    "uk": "🏆 <b>Цитата року</b>",
+    "es": "🏆 <b>Cita del año</b>",
+    "fr": "🏆 <b>Citation de l’année</b>",
+    "de": "🏆 <b>Zitat des Jahres</b>",
+    "it": "🏆 <b>Citazione dell’anno</b>",
+    "pl": "🏆 <b>Cytat roku</b>",
+    "cs": "🏆 <b>Citát roku</b>",
+    "tr": "🏆 <b>Yılın sözü</b>",
+    "sv": "🏆 <b>Årets citat</b>",
+    "be": "🏆 <b>Цытата года</b>",
+    "ca": "🏆 <b>Cita de l’any</b>",
+    "zh": "🏆 <b>年度最佳语录</b>",
+    "ja": "🏆 <b>今年の名言</b>",
+    "ar": "🏆 <b>اقتباس العام</b>"
+  },
+  "recap.count": {
+    "en": "Quotes of the day this year: <b>{count}</b>",
+    "ru": "Цитат дня за год: <b>{count}</b>",
+    "uk": "Цитат дня за рік: <b>{count}</b>",
+    "es": "Citas del día en el año: <b>{count}</b>",
+    "fr": "Citations du jour cette année : <b>{count}</b>",
+    "de": "Zitate des Tages in diesem Jahr: <b>{count}</b>",
+    "it": "Citazioni del giorno quest’anno: <b>{count}</b>",
+    "pl": "Cytaty dnia w tym roku: <b>{count}</b>",
+    "cs": "Citáty dne za rok: <b>{count}</b>",
+    "tr": "Bu yılki günün sözü sayısı: <b>{count}</b>",
+    "sv": "Dagens citat i år: <b>{count}</b>",
+    "be": "Цытат дня за год: <b>{count}</b>",
+    "ca": "Cites del dia aquest any: <b>{count}</b>",
+    "zh": "今年的每日语录：<b>{count}</b>",
+    "ja": "今年の「今日の名言」：<b>{count}</b>",
+    "ar": "اقتباسات اليوم هذا العام: <b>{count}</b>"
+  },
+  "recap.author": {
+    "en": "Quoted most: <b>{name}</b> ({count})",
+    "ru": "Чаще всех попадает в цитаты: <b>{name}</b> ({count})",
+    "uk": "Найчастіше потрапляє в цитати: <b>{name}</b> ({count})",
+    "es": "La persona más citada: <b>{name}</b> ({count})",
+    "fr": "La personne la plus citée : <b>{name}</b> ({count})",
+    "de": "Am häufigsten zitiert: <b>{name}</b> ({count})",
+    "it": "La persona più citata: <b>{name}</b> ({count})",
+    "pl": "Najczęściej cytowana osoba: <b>{name}</b> ({count})",
+    "cs": "Nejčastěji v citátech: <b>{name}</b> ({count})",
+    "tr": "En çok alıntılanan: <b>{name}</b> ({count})",
+    "sv": "Oftast citerad: <b>{name}</b> ({count})",
+    "be": "Часцей за ўсіх трапляе ў цытаты: <b>{name}</b> ({count})",
+    "ca": "La persona més citada: <b>{name}</b> ({count})",
+    "zh": "被引用最多：<b>{name}</b> ({count})",
+    "ja": "最も引用された人：<b>{name}</b> ({count})",
+    "ar": "الأكثر اقتباسًا: <b>{name}</b> ({count})"
+  },
+  "recap.gallery": {
+    "en": "📸 <b>More from the year</b>",
+    "ru": "📸 <b>Кадры года</b>",
+    "uk": "📸 <b>Кадри року</b>",
+    "es": "📸 <b>Más imágenes del año</b>",
+    "fr": "📸 <b>D’autres images de l’année</b>",
+    "de": "📸 <b>Bilder des Jahres</b>",
+    "it": "📸 <b>Altre immagini dell’anno</b>",
+    "pl": "📸 <b>Kadry roku</b>",
+    "cs": "📸 <b>Záběry roku</b>",
+    "tr": "📸 <b>Yıldan kareler</b>",
+    "sv": "📸 <b>Bilder från året</b>",
+    "be": "📸 <b>Кадры года</b>",
+    "ca": "📸 <b>Més imatges de l’any</b>",
+    "zh": "📸 <b>年度影像</b>",
+    "ja": "📸 <b>今年の写真と動画</b>",
+    "ar": "📸 <b>لقطات العام</b>"
   },
   "quote_post.context_truncated": {
     "en": "ℹ️ Counted the last {shown} of {total} messages — context trimmed due to volume.",
@@ -2155,7 +2389,7 @@
     "en": [
       {
         "heading": "What Quoto does",
-        "text": "During the day I read messages sent in this group and, at the set time, publish one “quote of the day”."
+        "text": "During the day I read messages sent in this group and, at the set time, publish one “quote of the day”. On the last evening of the year I also publish a recap of the year’s best quotes."
       },
       {
         "heading": "What is processed",
@@ -2170,7 +2404,7 @@
       },
       {
         "heading": "AI processing",
-        "text": "To choose a quote, message text, images and stickers are sent to Claude by Anthropic for analysis. Anthropic does not train models on them and deletes them within 30 days; it keeps longer only what its safety systems flag as a policy violation. Videos, video messages, voice messages and audio, and everything else whenever Claude is unavailable, go through OpenRouter only to providers that neither store them nor train models on them.",
+        "text": "To choose a quote, message text, images and stickers are sent to Claude by Anthropic for analysis. Quotes already published in this group are sent along with them. Anthropic does not train models on them and deletes them within 30 days; it keeps longer only what its safety systems flag as a policy violation. Videos, video messages, voice messages and audio, and everything else whenever Claude is unavailable, go through OpenRouter only to providers that neither store them nor train models on them.",
         "note": "Don't share passwords or sensitive data in chats where Quoto is active."
       },
       {
@@ -2193,7 +2427,7 @@
     "ru": [
       {
         "heading": "Что делает Quoto",
-        "text": "В течение дня я читаю сообщения в этой группе и в заданное время публикую одну «цитату дня»."
+        "text": "В течение дня я читаю сообщения в этой группе и в заданное время публикую одну «цитату дня». В последний вечер года я публикую ещё и итоги: лучшие цитаты за год."
       },
       {
         "heading": "Что обрабатывается",
@@ -2208,7 +2442,7 @@
       },
       {
         "heading": "Обработка ИИ",
-        "text": "Чтобы выбрать цитату, текст сообщений, картинки и стикеры отправляются на анализ в Claude от Anthropic. Anthropic не обучает на них модели и удаляет их в течение 30 дней; дольше хранится только то, что его системы безопасности отметят как нарушение правил. Видео, кружочки, голосовые и аудио, а также всё остальное, когда Claude недоступен, идут через OpenRouter только к тем поставщикам, которые не хранят эти данные и не обучают на них модели.",
+        "text": "Чтобы выбрать цитату, текст сообщений, картинки и стикеры отправляются на анализ в Claude от Anthropic. Вместе с ними отправляются цитаты, уже опубликованные в этой группе. Anthropic не обучает на них модели и удаляет их в течение 30 дней; дольше хранится только то, что его системы безопасности отметят как нарушение правил. Видео, кружочки, голосовые и аудио, а также всё остальное, когда Claude недоступен, идут через OpenRouter только к тем поставщикам, которые не хранят эти данные и не обучают на них модели.",
         "note": "Не публикуйте пароли и конфиденциальные данные в чатах, где работает Quoto."
       },
       {
@@ -2231,7 +2465,7 @@
     "uk": [
       {
         "heading": "Що робить Quoto",
-        "text": "Протягом дня я читаю повідомлення в цій групі та у визначений час публікую одну «цитату дня»."
+        "text": "Протягом дня я читаю повідомлення в цій групі та у визначений час публікую одну «цитату дня». В останній вечір року я публікую ще й підсумки: найкращі цитати за рік."
       },
       {
         "heading": "Що обробляється",
@@ -2246,7 +2480,7 @@
       },
       {
         "heading": "Обробка ШІ",
-        "text": "Щоб обрати цитату, текст повідомлень, зображення і стікери надсилаються на аналіз у Claude від Anthropic. Anthropic не навчає на них моделі й видаляє їх протягом 30 днів; довше зберігається лише те, що його системи безпеки позначать як порушення правил. Відео, кружечки, голосові й аудіо, а також усе інше, коли Claude недоступний, ідуть через OpenRouter лише до тих постачальників, які не зберігають ці дані й не навчають на них моделі.",
+        "text": "Щоб обрати цитату, текст повідомлень, зображення і стікери надсилаються на аналіз у Claude від Anthropic. Разом із ними надсилаються цитати, вже опубліковані в цій групі. Anthropic не навчає на них моделі й видаляє їх протягом 30 днів; довше зберігається лише те, що його системи безпеки позначать як порушення правил. Відео, кружечки, голосові й аудіо, а також усе інше, коли Claude недоступний, ідуть через OpenRouter лише до тих постачальників, які не зберігають ці дані й не навчають на них моделі.",
         "note": "Не публікуйте паролі й конфіденційні дані в чатах, де працює Quoto."
       },
       {
@@ -2269,7 +2503,7 @@
     "es": [
       {
         "heading": "Qué hace Quoto",
-        "text": "Durante el día leo los mensajes enviados en este grupo y, a la hora fijada, publico una «cita del día»."
+        "text": "Durante el día leo los mensajes enviados en este grupo y, a la hora fijada, publico una «cita del día». En la última noche del año publico además un resumen con las mejores citas del año."
       },
       {
         "heading": "Qué se procesa",
@@ -2284,7 +2518,7 @@
       },
       {
         "heading": "Procesamiento con IA",
-        "text": "Para elegir una cita, el texto de los mensajes, las imágenes y los stickers se envían para su análisis a Claude, de Anthropic. Anthropic no entrena modelos con ellos y los borra en un plazo de 30 días; solo conserva más tiempo lo que sus sistemas de seguridad marquen como infracción de las normas. Los vídeos, los videomensajes, las notas de voz y el audio, y todo lo demás cuando Claude no está disponible, pasan por OpenRouter solo hacia proveedores que no los almacenan ni entrenan modelos con ellos.",
+        "text": "Para elegir una cita, el texto de los mensajes, las imágenes y los stickers se envían para su análisis a Claude, de Anthropic. Junto con ellos se envían las citas ya publicadas en este grupo. Anthropic no entrena modelos con ellos y los borra en un plazo de 30 días; solo conserva más tiempo lo que sus sistemas de seguridad marquen como infracción de las normas. Los vídeos, los videomensajes, las notas de voz y el audio, y todo lo demás cuando Claude no está disponible, pasan por OpenRouter solo hacia proveedores que no los almacenan ni entrenan modelos con ellos.",
         "note": "No compartas contraseñas ni datos sensibles en chats donde Quoto esté activo."
       },
       {
@@ -2307,7 +2541,7 @@
     "fr": [
       {
         "heading": "Ce que fait Quoto",
-        "text": "Pendant la journée, je lis les messages envoyés dans ce groupe et, à l’heure fixée, je publie une « citation du jour »."
+        "text": "Pendant la journée, je lis les messages envoyés dans ce groupe et, à l’heure fixée, je publie une « citation du jour ». Le dernier soir de l’année, je publie aussi un récapitulatif des meilleures citations de l’année."
       },
       {
         "heading": "Ce qui est traité",
@@ -2322,7 +2556,7 @@
       },
       {
         "heading": "Traitement par l’IA",
-        "text": "Pour choisir une citation, le texte des messages, les images et les stickers sont envoyés pour analyse à Claude, d’Anthropic. Anthropic ne s’en sert pas pour entraîner des modèles et les supprime sous 30 jours ; seul ce que ses systèmes de sécurité signalent comme une infraction aux règles est conservé plus longtemps. Les vidéos, les messages vidéo, les messages vocaux et l’audio, ainsi que tout le reste quand Claude est indisponible, passent par OpenRouter uniquement vers des fournisseurs qui ne les conservent pas et ne s’en servent pas pour entraîner des modèles.",
+        "text": "Pour choisir une citation, le texte des messages, les images et les stickers sont envoyés pour analyse à Claude, d’Anthropic. Les citations déjà publiées dans ce groupe sont envoyées avec eux. Anthropic ne s’en sert pas pour entraîner des modèles et les supprime sous 30 jours ; seul ce que ses systèmes de sécurité signalent comme une infraction aux règles est conservé plus longtemps. Les vidéos, les messages vidéo, les messages vocaux et l’audio, ainsi que tout le reste quand Claude est indisponible, passent par OpenRouter uniquement vers des fournisseurs qui ne les conservent pas et ne s’en servent pas pour entraîner des modèles.",
         "note": "Ne partage pas de mots de passe ni de données sensibles dans les chats où Quoto est actif."
       },
       {
@@ -2345,7 +2579,7 @@
     "de": [
       {
         "heading": "Was Quoto tut",
-        "text": "Tagsüber lese ich Nachrichten in dieser Gruppe und veröffentliche zur eingestellten Zeit ein „Zitat des Tages“."
+        "text": "Tagsüber lese ich Nachrichten in dieser Gruppe und veröffentliche zur eingestellten Zeit ein „Zitat des Tages“. Am letzten Abend des Jahres veröffentliche ich außerdem einen Rückblick mit den besten Zitaten des Jahres."
       },
       {
         "heading": "Was verarbeitet wird",
@@ -2360,7 +2594,7 @@
       },
       {
         "heading": "KI-Verarbeitung",
-        "text": "Zur Auswahl eines Zitats werden Nachrichtentext, Bilder und Sticker zur Analyse an Claude von Anthropic gesendet. Anthropic trainiert keine Modelle damit und löscht sie innerhalb von 30 Tagen; länger aufbewahrt wird nur, was seine Sicherheitssysteme als Regelverstoß markieren. Videos, Videonachrichten, Sprachnachrichten und Audio sowie alles andere, wenn Claude nicht erreichbar ist, gehen über OpenRouter nur an Anbieter, die diese Daten weder speichern noch Modelle damit trainieren.",
+        "text": "Zur Auswahl eines Zitats werden Nachrichtentext, Bilder und Sticker zur Analyse an Claude von Anthropic gesendet. Bereits in dieser Gruppe veröffentlichte Zitate werden mitgesendet. Anthropic trainiert keine Modelle damit und löscht sie innerhalb von 30 Tagen; länger aufbewahrt wird nur, was seine Sicherheitssysteme als Regelverstoß markieren. Videos, Videonachrichten, Sprachnachrichten und Audio sowie alles andere, wenn Claude nicht erreichbar ist, gehen über OpenRouter nur an Anbieter, die diese Daten weder speichern noch Modelle damit trainieren.",
         "note": "Teile keine Passwörter oder sensiblen Daten in Chats, in denen Quoto aktiv ist."
       },
       {
@@ -2383,7 +2617,7 @@
     "it": [
       {
         "heading": "Cosa fa Quoto",
-        "text": "Durante la giornata leggo i messaggi inviati in questo gruppo e, all’ora stabilita, pubblico una «citazione del giorno»."
+        "text": "Durante la giornata leggo i messaggi inviati in questo gruppo e, all’ora stabilita, pubblico una «citazione del giorno». L’ultima sera dell’anno pubblico anche un riepilogo delle migliori citazioni dell’anno."
       },
       {
         "heading": "Cosa viene elaborato",
@@ -2398,7 +2632,7 @@
       },
       {
         "heading": "Elaborazione con l’IA",
-        "text": "Per scegliere una citazione, il testo dei messaggi, le immagini e gli sticker vengono inviati per l’analisi a Claude di Anthropic. Anthropic non li usa per addestrare modelli e li cancella entro 30 giorni; conserva più a lungo solo ciò che i suoi sistemi di sicurezza segnalano come violazione delle regole. Video, videomessaggi, messaggi vocali e audio, e tutto il resto quando Claude non è disponibile, passano da OpenRouter solo verso fornitori che non li conservano e non li usano per addestrare modelli.",
+        "text": "Per scegliere una citazione, il testo dei messaggi, le immagini e gli sticker vengono inviati per l’analisi a Claude di Anthropic. Insieme a essi vengono inviate le citazioni già pubblicate in questo gruppo. Anthropic non li usa per addestrare modelli e li cancella entro 30 giorni; conserva più a lungo solo ciò che i suoi sistemi di sicurezza segnalano come violazione delle regole. Video, videomessaggi, messaggi vocali e audio, e tutto il resto quando Claude non è disponibile, passano da OpenRouter solo verso fornitori che non li conservano e non li usano per addestrare modelli.",
         "note": "Non condividere password o dati sensibili nelle chat in cui Quoto è attivo."
       },
       {
@@ -2421,7 +2655,7 @@
     "pl": [
       {
         "heading": "Co robi Quoto",
-        "text": "W ciągu dnia czytam wiadomości wysyłane w tej grupie i o ustalonej godzinie publikuję jeden „cytat dnia”."
+        "text": "W ciągu dnia czytam wiadomości wysyłane w tej grupie i o ustalonej godzinie publikuję jeden „cytat dnia”. W ostatni wieczór roku publikuję też podsumowanie z najlepszymi cytatami roku."
       },
       {
         "heading": "Co jest przetwarzane",
@@ -2436,7 +2670,7 @@
       },
       {
         "heading": "Przetwarzanie przez AI",
-        "text": "Aby wybrać cytat, treść wiadomości, obrazy i naklejki trafiają do analizy do Claude od Anthropic. Anthropic nie trenuje na nich modeli i usuwa je w ciągu 30 dni; dłużej przechowuje tylko to, co jego systemy bezpieczeństwa oznaczą jako naruszenie zasad. Wideo, wiadomości wideo, wiadomości głosowe i audio, a gdy Claude jest niedostępny, także cała reszta, trafiają przez OpenRouter tylko do dostawców, którzy nie przechowują tych danych i nie trenują na nich modeli.",
+        "text": "Aby wybrać cytat, treść wiadomości, obrazy i naklejki trafiają do analizy do Claude od Anthropic. Razem z nimi wysyłane są cytaty już opublikowane w tej grupie. Anthropic nie trenuje na nich modeli i usuwa je w ciągu 30 dni; dłużej przechowuje tylko to, co jego systemy bezpieczeństwa oznaczą jako naruszenie zasad. Wideo, wiadomości wideo, wiadomości głosowe i audio, a gdy Claude jest niedostępny, także cała reszta, trafiają przez OpenRouter tylko do dostawców, którzy nie przechowują tych danych i nie trenują na nich modeli.",
         "note": "Nie podawaj haseł ani danych wrażliwych na czatach, na których działa Quoto."
       },
       {
@@ -2459,7 +2693,7 @@
     "cs": [
       {
         "heading": "Co Quoto dělá",
-        "text": "Během dne čtu zprávy poslané v této skupině a v nastavený čas zveřejním jeden „citát dne“."
+        "text": "Během dne čtu zprávy poslané v této skupině a v nastavený čas zveřejním jeden „citát dne“. Poslední večer v roce zveřejním také souhrn nejlepších citátů roku."
       },
       {
         "heading": "Co se zpracovává",
@@ -2474,7 +2708,7 @@
       },
       {
         "heading": "Zpracování AI",
-        "text": "Pro výběr citátu se text zpráv, obrázky a nálepky posílají k analýze do Claude od Anthropic. Anthropic na nich netrénuje modely a maže je do 30 dnů; déle uchovává jen to, co jeho bezpečnostní systémy označí jako porušení pravidel. Videa, kruhová videa, hlasové zprávy a audio, a když Claude není dostupný, i vše ostatní, jdou přes OpenRouter jen k poskytovatelům, kteří tato data neukládají a netrénují na nich modely.",
+        "text": "Pro výběr citátu se text zpráv, obrázky a nálepky posílají k analýze do Claude od Anthropic. Spolu s nimi se odesílají citáty, které už byly v této skupině zveřejněny. Anthropic na nich netrénuje modely a maže je do 30 dnů; déle uchovává jen to, co jeho bezpečnostní systémy označí jako porušení pravidel. Videa, kruhová videa, hlasové zprávy a audio, a když Claude není dostupný, i vše ostatní, jdou přes OpenRouter jen k poskytovatelům, kteří tato data neukládají a netrénují na nich modely.",
         "note": "Nesdílej hesla ani citlivé údaje v chatech, kde Quoto běží."
       },
       {
@@ -2497,7 +2731,7 @@
     "tr": [
       {
         "heading": "Quoto ne yapar",
-        "text": "Gün boyunca bu gruba gönderilen mesajları okurum ve belirlenen saatte bir “günün sözü” yayınlarım."
+        "text": "Gün boyunca bu gruba gönderilen mesajları okurum ve belirlenen saatte bir “günün sözü” yayınlarım. Yılın son akşamında yılın en iyi sözlerinin bir özetini de yayınlarım."
       },
       {
         "heading": "Neler işleniyor",
@@ -2512,7 +2746,7 @@
       },
       {
         "heading": "Yapay zekâ ile işleme",
-        "text": "Bir söz seçmek için mesaj metinleri, görseller ve çıkartmalar analiz edilmek üzere Anthropic’in Claude modeline gönderilir. Anthropic bunlarla model eğitmez ve 30 gün içinde siler; daha uzun süre yalnızca güvenlik sistemlerinin kural ihlali olarak işaretlediği içerikleri saklar. Videolar, görüntülü mesajlar, sesli mesajlar ve ses kayıtları ile Claude kullanılamadığında geri kalan her şey, OpenRouter üzerinden yalnızca bu verileri saklamayan ve onlarla model eğitmeyen sağlayıcılara iletilir.",
+        "text": "Bir söz seçmek için mesaj metinleri, görseller ve çıkartmalar analiz edilmek üzere Anthropic’in Claude modeline gönderilir. Bu grupta daha önce yayınlanmış sözler de bunlarla birlikte gönderilir. Anthropic bunlarla model eğitmez ve 30 gün içinde siler; daha uzun süre yalnızca güvenlik sistemlerinin kural ihlali olarak işaretlediği içerikleri saklar. Videolar, görüntülü mesajlar, sesli mesajlar ve ses kayıtları ile Claude kullanılamadığında geri kalan her şey, OpenRouter üzerinden yalnızca bu verileri saklamayan ve onlarla model eğitmeyen sağlayıcılara iletilir.",
         "note": "Quoto’nun açık olduğu sohbetlerde parola veya hassas veri paylaşma."
       },
       {
@@ -2535,7 +2769,7 @@
     "sv": [
       {
         "heading": "Vad Quoto gör",
-        "text": "Under dagen läser jag meddelandena som skickas i den här gruppen och publicerar vid den inställda tiden ett ”dagens citat”."
+        "text": "Under dagen läser jag meddelandena som skickas i den här gruppen och publicerar vid den inställda tiden ett ”dagens citat”. Årets sista kväll publicerar jag också en sammanfattning med årets bästa citat."
       },
       {
         "heading": "Vad som behandlas",
@@ -2550,7 +2784,7 @@
       },
       {
         "heading": "AI-behandling",
-        "text": "För att välja ett citat skickas meddelandetext, bilder och klistermärken för analys till Claude från Anthropic. Anthropic tränar inte modeller på dem och raderar dem inom 30 dagar; längre sparas bara det som dess säkerhetssystem flaggar som ett regelbrott. Video, videomeddelanden, röstmeddelanden och ljud, och allt annat när Claude inte är tillgängligt, går via OpenRouter bara till leverantörer som varken sparar uppgifterna eller tränar modeller på dem.",
+        "text": "För att välja ett citat skickas meddelandetext, bilder och klistermärken för analys till Claude från Anthropic. Citat som redan har publicerats i den här gruppen skickas med. Anthropic tränar inte modeller på dem och raderar dem inom 30 dagar; längre sparas bara det som dess säkerhetssystem flaggar som ett regelbrott. Video, videomeddelanden, röstmeddelanden och ljud, och allt annat när Claude inte är tillgängligt, går via OpenRouter bara till leverantörer som varken sparar uppgifterna eller tränar modeller på dem.",
         "note": "Dela inte lösenord eller känsliga uppgifter i chattar där Quoto är aktiv."
       },
       {
@@ -2573,7 +2807,7 @@
     "be": [
       {
         "heading": "Што робіць Quoto",
-        "text": "Цягам дня я чытаю паведамленні ў гэтай групе і ў зададзены час публікую адну «цытату дня»."
+        "text": "Цягам дня я чытаю паведамленні ў гэтай групе і ў зададзены час публікую адну «цытату дня». У апошні вечар года я публікую яшчэ і вынікі: найлепшыя цытаты за год."
       },
       {
         "heading": "Што апрацоўваецца",
@@ -2588,7 +2822,7 @@
       },
       {
         "heading": "Апрацоўка ШІ",
-        "text": "Каб выбраць цытату, тэкст паведамленняў, выявы і стыкеры адпраўляюцца на аналіз у Claude ад Anthropic. Anthropic не навучае на іх мадэлі і выдаляе іх на працягу 30 дзён; даўжэй захоўваецца толькі тое, што яго сістэмы бяспекі пазначаць як парушэнне правілаў. Відэа, кружкі, галасавыя і аўдыя, а таксама ўсё астатняе, калі Claude недаступны, ідуць праз OpenRouter толькі да тых пастаўшчыкоў, якія не захоўваюць гэтыя даныя і не навучаюць на іх мадэлі.",
+        "text": "Каб выбраць цытату, тэкст паведамленняў, выявы і стыкеры адпраўляюцца на аналіз у Claude ад Anthropic. Разам з імі адпраўляюцца цытаты, ужо апублікаваныя ў гэтай групе. Anthropic не навучае на іх мадэлі і выдаляе іх на працягу 30 дзён; даўжэй захоўваецца толькі тое, што яго сістэмы бяспекі пазначаць як парушэнне правілаў. Відэа, кружкі, галасавыя і аўдыя, а таксама ўсё астатняе, калі Claude недаступны, ідуць праз OpenRouter толькі да тых пастаўшчыкоў, якія не захоўваюць гэтыя даныя і не навучаюць на іх мадэлі.",
         "note": "Не публікуй паролі і канфідэнцыйныя даныя ў чатах, дзе працуе Quoto."
       },
       {
@@ -2611,7 +2845,7 @@
     "ca": [
       {
         "heading": "Què fa Quoto",
-        "text": "Durant el dia llegeixo els missatges enviats en aquest grup i, a l’hora fixada, publico una «cita del dia»."
+        "text": "Durant el dia llegeixo els missatges enviats en aquest grup i, a l’hora fixada, publico una «cita del dia». L’última nit de l’any publico també un resum amb les millors cites de l’any."
       },
       {
         "heading": "Què es processa",
@@ -2626,7 +2860,7 @@
       },
       {
         "heading": "Processament amb IA",
-        "text": "Per triar una cita, el text dels missatges, les imatges i els adhesius s’envien per a l’anàlisi a Claude, d’Anthropic. Anthropic no els fa servir per entrenar models i els esborra en un termini de 30 dies; només conserva més temps el que els seus sistemes de seguretat marquin com a infracció de les normes. Els vídeos, els vídeos circulars, les notes de veu i l’àudio, i tota la resta quan Claude no està disponible, passen per OpenRouter només cap a proveïdors que no els conserven ni els fan servir per entrenar models.",
+        "text": "Per triar una cita, el text dels missatges, les imatges i els adhesius s’envien per a l’anàlisi a Claude, d’Anthropic. Juntament amb ells s’envien les cites ja publicades en aquest grup. Anthropic no els fa servir per entrenar models i els esborra en un termini de 30 dies; només conserva més temps el que els seus sistemes de seguretat marquin com a infracció de les normes. Els vídeos, els vídeos circulars, les notes de veu i l’àudio, i tota la resta quan Claude no està disponible, passen per OpenRouter només cap a proveïdors que no els conserven ni els fan servir per entrenar models.",
         "note": "No comparteixis contrasenyes ni dades sensibles als xats on Quoto està actiu."
       },
       {
@@ -2649,7 +2883,7 @@
     "zh": [
       {
         "heading": "Quoto 做什么",
-        "text": "白天我读取这个群里发送的消息，并在设定的时间发布一条“每日金句”。"
+        "text": "白天我读取这个群里发送的消息，并在设定的时间发布一条“每日金句”。每年最后一天晚上，我还会发布年度最佳语录回顾。"
       },
       {
         "heading": "处理哪些内容",
@@ -2664,7 +2898,7 @@
       },
       {
         "heading": "AI 处理",
-        "text": "为了挑出金句，消息文本、图片和贴纸会发送给 Anthropic 的 Claude 进行分析。Anthropic 不会用它们训练模型，并在 30 天内删除；只有被其安全系统标记为违规的内容才会保存更久。视频、圆形视频消息、语音消息和音频，以及 Claude 不可用时的其他所有内容，会通过 OpenRouter 只交给既不保存这些数据、也不用它们训练模型的提供方。",
+        "text": "为了挑出金句，消息文本、图片和贴纸会发送给 Anthropic 的 Claude 进行分析。本群已发布过的语录也会一并发送。Anthropic 不会用它们训练模型，并在 30 天内删除；只有被其安全系统标记为违规的内容才会保存更久。视频、圆形视频消息、语音消息和音频，以及 Claude 不可用时的其他所有内容，会通过 OpenRouter 只交给既不保存这些数据、也不用它们训练模型的提供方。",
         "note": "在有 Quoto 的群里，不要发送密码或敏感信息。"
       },
       {
@@ -2687,7 +2921,7 @@
     "ja": [
       {
         "heading": "Quoto がすること",
-        "text": "日中はこのグループに送られたメッセージを読み、決まった時刻に「今日の名言」を一つ投稿します。"
+        "text": "日中はこのグループに送られたメッセージを読み、決まった時刻に「今日の名言」を一つ投稿します。一年の最後の夜には、その年の名言をまとめた投稿もします。"
       },
       {
         "heading": "処理する内容",
@@ -2702,7 +2936,7 @@
       },
       {
         "heading": "AI による処理",
-        "text": "名言を選ぶため、メッセージの本文、画像、ステッカーは分析のために Anthropic の Claude に送信されます。Anthropic はこれらをモデルの学習に使わず、30 日以内に削除します。それより長く保存されるのは、安全システムが規約違反と判定したものだけです。動画、ビデオメッセージ、ボイスメッセージ、音声、そして Claude が使えないときはそれ以外のものも、OpenRouter を通じて、データを保存せずモデルの学習にも使わない提供元にのみ送信されます。",
+        "text": "名言を選ぶため、メッセージの本文、画像、ステッカーは分析のために Anthropic の Claude に送信されます。このグループですでに投稿された名言も一緒に送信されます。Anthropic はこれらをモデルの学習に使わず、30 日以内に削除します。それより長く保存されるのは、安全システムが規約違反と判定したものだけです。動画、ビデオメッセージ、ボイスメッセージ、音声、そして Claude が使えないときはそれ以外のものも、OpenRouter を通じて、データを保存せずモデルの学習にも使わない提供元にのみ送信されます。",
         "note": "Quoto が動いているチャットでは、パスワードや機密情報を書かないでください。"
       },
       {
@@ -2725,7 +2959,7 @@
     "ar": [
       {
         "heading": "ماذا يفعل Quoto",
-        "text": "خلال اليوم أقرأ الرسائل المُرسلة في هذه المجموعة، وفي الوقت المحدد أنشر «اقتباس اليوم»."
+        "text": "خلال اليوم أقرأ الرسائل المُرسلة في هذه المجموعة، وفي الوقت المحدد أنشر «اقتباس اليوم». وفي آخر مساء من العام أنشر أيضًا حصادًا لأفضل اقتباسات العام."
       },
       {
         "heading": "ما الذي تتم معالجته",
@@ -2740,7 +2974,7 @@
       },
       {
         "heading": "المعالجة بالذكاء الاصطناعي",
-        "text": "لاختيار اقتباس، تُرسل نصوص الرسائل والصور والملصقات للتحليل إلى Claude من Anthropic. لا تدرّب Anthropic نماذجها عليها وتحذفها خلال 30 يومًا، ولا تحتفظ بها مدة أطول إلا إذا وسمتها أنظمة الأمان لديها بأنها مخالفة للسياسات. أما الفيديو ورسائل الفيديو الدائرية والرسائل الصوتية والملفات الصوتية، وكل ما سواها حين يتعذّر الوصول إلى Claude، فتمرّ عبر OpenRouter إلى المزوّدين الذين لا يحتفظون بهذه البيانات ولا يدرّبون عليها نماذجهم فقط.",
+        "text": "لاختيار اقتباس، تُرسل نصوص الرسائل والصور والملصقات للتحليل إلى Claude من Anthropic. وتُرسل معها الاقتباسات التي سبق نشرها في هذه المجموعة. لا تدرّب Anthropic نماذجها عليها وتحذفها خلال 30 يومًا، ولا تحتفظ بها مدة أطول إلا إذا وسمتها أنظمة الأمان لديها بأنها مخالفة للسياسات. أما الفيديو ورسائل الفيديو الدائرية والرسائل الصوتية والملفات الصوتية، وكل ما سواها حين يتعذّر الوصول إلى Claude، فتمرّ عبر OpenRouter إلى المزوّدين الذين لا يحتفظون بهذه البيانات ولا يدرّبون عليها نماذجهم فقط.",
         "note": "لا تشارك كلمات المرور أو البيانات الحساسة في المحادثات التي يعمل فيها Quoto."
       },
       {

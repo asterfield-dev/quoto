@@ -153,11 +153,15 @@ func TestBaselineMatchesExpectedSchema(t *testing.T) {
 	s := migratedStore(t)
 	have := catalogColumns(t, s)
 	delete(have, "schema_migrations")
+	if _, ok := have["recaps"]; !ok { // 004
+		t.Error("recaps: the migration did not add it")
+	}
+	delete(have, "recaps")
 	// Columns the migrations after the baseline add. Adoption checks the
 	// baseline only, and the later migrations then run as on any database.
 	for table, cols := range map[string][]string{
-		"group_settings": {"pin_days"},    // 003
-		"quotes":         {"unpinned_at"}, // 003
+		"group_settings": {"pin_days"},                      // 003
+		"quotes":         {"unpinned_at", "post_reactions"}, // 003, 004
 	} {
 		for _, c := range cols {
 			if _, ok := have[table][c]; !ok {
@@ -193,13 +197,13 @@ func TestBaselineMatchesExpectedSchema(t *testing.T) {
 
 func TestMigrateIsIdempotent(t *testing.T) {
 	s := migratedStore(t)
-	if got := ledger(t, s); !equalInts(got, []int{1, 2, 3}) {
+	if got := ledger(t, s); !equalInts(got, []int{1, 2, 3, 4}) {
 		t.Fatalf("ledger %v", got)
 	}
 	if err := s.Migrate(context.Background(), migrations.FS); err != nil {
 		t.Fatal(err)
 	}
-	if got := ledger(t, s); !equalInts(got, []int{1, 2, 3}) {
+	if got := ledger(t, s); !equalInts(got, []int{1, 2, 3, 4}) {
 		t.Fatalf("ledger after second run %v", got)
 	}
 }
@@ -230,7 +234,7 @@ func TestConcurrentMigrate(t *testing.T) {
 			t.Errorf("instance %d: %v", i, err)
 		}
 	}
-	if got := ledger(t, a); !equalInts(got, []int{1, 2, 3}) {
+	if got := ledger(t, a); !equalInts(got, []int{1, 2, 3, 4}) {
 		t.Fatalf("ledger %v", got)
 	}
 }
@@ -282,7 +286,7 @@ func TestAdoptAlembicHead(t *testing.T) {
 	if err := s.Migrate(ctx, migrations.FS); err != nil {
 		t.Fatal(err)
 	}
-	if got := ledger(t, s); !equalInts(got, []int{1, 2, 3}) {
+	if got := ledger(t, s); !equalInts(got, []int{1, 2, 3, 4}) {
 		t.Fatalf("ledger %v", got)
 	}
 	var n int
@@ -375,6 +379,25 @@ func TestUpDownUpPinDays(t *testing.T) {
 	}
 	if n := count(); n != 3 {
 		t.Fatalf("%d of the columns and the index after the second up, want 3", n)
+	}
+}
+
+// 004 reverses as well.
+func TestUpDownUpRecaps(t *testing.T) {
+	s := migratedStore(t)
+	ctx := context.Background()
+	down, err := os.ReadFile("../../migrations/down/004_recaps.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.pool.Exec(ctx, string(down)+`; DELETE FROM schema_migrations WHERE version = 4`); err != nil {
+		t.Fatalf("down: %v", err)
+	}
+	if err := s.Migrate(ctx, migrations.FS); err != nil {
+		t.Fatalf("second up: %v", err)
+	}
+	if _, err := s.pool.Exec(ctx, `SELECT post_reactions FROM quotes; SELECT 1 FROM recaps`); err != nil {
+		t.Fatal(err)
 	}
 }
 
@@ -485,7 +508,7 @@ func TestRestartNeedsNoCreatePrivilege(t *testing.T) {
 	if err := s.Migrate(ctx, migrations.FS); err != nil {
 		t.Fatalf("restart as a role with USAGE only: %v", err)
 	}
-	if got := ledger(t, s); !equalInts(got, []int{1, 2, 3}) {
+	if got := ledger(t, s); !equalInts(got, []int{1, 2, 3, 4}) {
 		t.Fatalf("ledger %v", got)
 	}
 }
@@ -520,7 +543,7 @@ func TestIndexCreatedByHandDoesNotStopMigration(t *testing.T) {
 	if err := s.Migrate(ctx, migrations.FS); err != nil {
 		t.Fatal(err)
 	}
-	if got := ledger(t, s); !equalInts(got, []int{1, 2, 3}) {
+	if got := ledger(t, s); !equalInts(got, []int{1, 2, 3, 4}) {
 		t.Fatalf("ledger %v", got)
 	}
 }

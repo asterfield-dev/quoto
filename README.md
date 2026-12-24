@@ -47,8 +47,7 @@ Quoto is deliberately narrow:
 
 | Channel | Version | Meaning |
 |:--|:--|:--|
-| Stable | `v0.11.1` | Python. Claude scores the day, OpenRouter is the fallback |
-| Next | `Unreleased` | The Go rewrite: same product, one binary, a fraction of the memory |
+| Stable | `v1.1.0` | Media inside the quote, a two-step choice, the year recap |
 
 The bot is public as [@quototbot](https://t.me/quototbot). Until `v1.0.0` the
 operator contract (environment, schema, `core` contract) may still change
@@ -80,13 +79,17 @@ and once a minute checks whether any group's day has closed.
 ```text
 messages + reactions -> day window (cutoff to cutoff, group time zone)
   -> images described by Claude, video and audio by OpenRouter, cached by perceptual hash
-  -> one evaluation call to Claude: score every message, judge the whole day
+  -> Claude reads the whole day and shortlists up to ten moments
+  -> Claude compares them with their photos and picks one, or calls the day boring
   -> publish and pin the quote, or post the boring-day notice, or stay silent
   -> delete the day's messages
 ```
 
-The quote is chosen by the AI score. Reactions are sent along as context, and
-message length is kept only for the "Details" view. A group with no saved
+The AI picks the quote. Reactions are sent along as context, and so are earlier
+quotes of the group that got many reactions or none, so that the choice follows
+what this chat laughs at. Message length is kept only for the "Details" view. On
+31 December a group with at least twenty quotes that year gets a recap: the quote
+of the year and a few nominations. A group with no saved
 language gets one picked once by the same evaluation call, from the language
 the chat actually writes in. Messages that contain `#quoto`, Quoto's own posts
 among them, are left out of the day.
@@ -94,8 +97,7 @@ among them, are left out of the day.
 Claude's safety classifiers now and then decline a day of ordinary banter, so
 every request opts into Anthropic's server-side fallback: the API re-runs a
 declined day in the same call on the model Anthropic picks for that kind of
-refusal. For a cyber decline on Opus 5.5 that is Claude Opus 4.8. If that model
-refuses too, Claude runs out of credit, is down or answers with something that
+refusal, an older Claude Opus. If that model refuses too, Claude runs out of credit, is down or answers with something that
 does not parse, the same day goes to OpenRouter's evaluation model and then to
 its fallback. If the whole chain fails, Quoto retries every minute for two
 hours after the cutoff and then gives up on that day.
@@ -108,7 +110,9 @@ Quoto reads a whole group chat, so this part matters most.
 
 - Message text, captions, media descriptions and author names for the day go
   to Claude through the Anthropic API to pick the quote, and photos, images
-  and stickers go there to be described. Anthropic does not train on API data
+  and stickers go there to be described. Photos of the best moments are shown to
+  it again for the final choice. Earlier published quotes go along with the day,
+  and all of the year's go for the recap. Anthropic does not train on API data
   and deletes it within 30 days; it keeps longer only what its safety systems
   flag as a policy violation.
 - Video, video messages, voice messages and audio go to
@@ -154,9 +158,9 @@ in a startup warning. The process stops at start on a value it cannot use.
 | `TELEGRAM_BOT_API_BASE_URL` | no | empty | Self-hosted Bot API server; empty means api.telegram.org, where the agreement renders as HTML instead of rich Markdown |
 | `BOT_API_FILES_DIR` | with the line above | empty | The Bot API server's data directory as this process sees it |
 | `ANTHROPIC_API_KEY` | one of the two keys | empty | Anthropic API key; empty sends scoring and images to OpenRouter only |
-| `ANTHROPIC_EVAL_MODEL` | no | `claude-opus-5-5` | Model that scores the day; set to an empty string to skip Claude |
-| `ANTHROPIC_EVAL_EFFORT` | no | `medium` | `low` to `max`: how much the model thinks before it answers |
-| `ANTHROPIC_MEDIA_MODEL` | no | `claude-sonnet-5-5` | Model that describes photos, images and stickers; empty skips Claude |
+| `ANTHROPIC_EVAL_MODEL` | no | `claude-opus-5-6` | Model that scores the day; set to an empty string to skip Claude |
+| `ANTHROPIC_EVAL_EFFORT` | no | `high` | `low` to `max`: how much the model thinks before it answers |
+| `ANTHROPIC_MEDIA_MODEL` | no | `claude-sonnet-5-6` | Model that describes photos, images and stickers; empty skips Claude |
 | `ANTHROPIC_MEDIA_EFFORT` | no | `medium` | The same, for image descriptions |
 | `OPENROUTER_API_KEY` | one of the two keys | — | OpenRouter key: video, audio, and the fallback for everything else |
 | `OPENROUTER_EVAL_MODEL` | no | `openai/gpt-6-luna` | Scores the day when Claude fails |

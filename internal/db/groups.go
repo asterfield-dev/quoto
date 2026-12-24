@@ -248,6 +248,7 @@ func (s *Store) MigrateChatID(ctx context.Context, oldID, newID int64, actor dom
 			`UPDATE group_settings SET chat_id = $2 WHERE chat_id = $1`,
 			`UPDATE messages SET chat_id = $2 WHERE chat_id = $1`,
 			`UPDATE quotes SET group_id = $2 WHERE group_id = $1`,
+			`UPDATE recaps SET group_id = $2 WHERE group_id = $1`,
 			`UPDATE ai_evaluation_runs SET group_id = $2, chat_id = $2 WHERE group_id = $1`,
 			`UPDATE message_ai_scores SET group_id = $2, chat_id = $2 WHERE group_id = $1`,
 		} {

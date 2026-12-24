@@ -138,7 +138,7 @@ ever be true of either.
 
 ## Quoto today
 
-Quoto is on the `v1.0.x` line: the Go service.
+Quoto is on the `v1.1.x` line: the Go service.
 
 ```text
 v0.10.0         shared-core migration and operational hardening
@@ -146,6 +146,7 @@ v0.10.3         per-kind media models with a common-model fallback chain
 v0.11.1         Claude picks the quote, user agreement 1.2; the last Python release
 v1.0.0-alpha.1  the Go rewrite, Apache-2.0 (earlier tags stay GPL-3.0)
 v1.0.0          first stable Go release, after one alpha on the test stack
+v1.1.0          media inside the quote, a two-step choice, the year recap
 ```
 
 Tags of the form `v2026.07.01` are historical. They predate this scheme and are

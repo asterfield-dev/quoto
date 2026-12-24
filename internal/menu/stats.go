@@ -7,6 +7,7 @@ import (
 
 	"github.com/asterfield-dev/quoto/internal/domain"
 	"github.com/asterfield-dev/quoto/internal/i18n"
+	"github.com/asterfield-dev/quoto/internal/post"
 )
 
 var medals = []string{"🥇", "🥈", "🥉"}
@@ -68,7 +69,7 @@ func ChatStatsText(lang string, s *domain.ChatStats) string {
 		lines = append(lines,
 			"",
 			i18n.T(lang, "stats.best_quote"),
-			"<i>«"+domain.EscapeHTML(cut(b.Text, 80))+"»</i>",
+			"<i>«"+domain.EscapeHTML(cut(post.PlainStored(b.Text, lang), 80))+"»</i>",
 			"— "+domain.EscapeHTML(anonymous(lang, b.Author))+" · "+score(b.Score)+"/10",
 		)
 	}
@@ -96,7 +97,7 @@ func UserStatsText(lang string, s *domain.UserStats) string {
 		lines = append(lines,
 			"",
 			i18n.T(lang, "user_stats.best_quote"),
-			"<i>«"+domain.EscapeHTML(cut(b.Text, 80))+"»</i> · "+score(b.Score)+"/10",
+			"<i>«"+domain.EscapeHTML(cut(post.PlainStored(b.Text, lang), 80))+"»</i> · "+score(b.Score)+"/10",
 		)
 	}
 	return Panel(title, hint, lines...)

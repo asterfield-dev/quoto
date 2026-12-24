@@ -5,8 +5,10 @@ package scheduler
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/asterfield-dev/quoto/internal/domain"
+	"github.com/asterfield-dev/quoto/internal/post"
 	"github.com/asterfield-dev/quoto/internal/scoring"
 )
 
@@ -17,8 +19,8 @@ import (
 // what is known. A failure that certainly did not deliver is publish_failed and
 // the day is tried again later. A failure that may have delivered (a timeout,
 // a network or server error) is publish_unknown and is never retried: a missed
-// quote is better than a duplicate. A copied media message that failed on
-// anything else falls back to text.
+// quote is better than a duplicate. A rich or a copied media message that failed
+// on anything else falls back to the next plainer form, text being the last.
 //
 // The error is returned only when a status could not be written to the database
 // after a send, the one state the operator should hear about.
@@ -27,33 +29,46 @@ func (s *Scheduler) publishQuote(ctx context.Context, g domain.GroupSettings, la
 		Lang:          lang,
 		Quote:         q,
 		Author:        author,
-		Stars:         b.Stars(),
 		ReactionCount: b.ReactionCount,
-		MsgLink:       messageLink(g.ChatID, q.MessageID),
+		MsgLink:       post.MessageLink(g.ChatID, q.MessageID),
 		DetailsLink:   s.d.Signer.URL(s.cfg.BotUsername, q.ID),
 		Note:          note,
 	}
 	log := s.log.With("chat_id", g.ChatID, "quote_id", q.ID)
 
+	// The forms of the post, the fullest first; the last one always works.
+	type form struct {
+		name string
+		send func() (int64, error)
+	}
+	var forms []form
+	if rich, ok := richPost(view); ok {
+		forms = append(forms, form{"Rich post", func() (int64, error) { return s.d.Sender.SendRich(ctx, g.ChatID, rich) }})
+	}
+	if canCopyMedia(q) {
+		forms = append(forms, form{"Media copy", func() (int64, error) {
+			return s.d.Sender.CopyWithCaption(ctx, g.ChatID, q.MessageID, postText(view, true))
+		}})
+	}
+	forms = append(forms, form{"Text", func() (int64, error) { return s.d.Sender.SendHTML(ctx, g.ChatID, postText(view, false)) }})
+
 	var (
 		sentID  int64
 		sendErr error
-		copyErr string
+		notes   []string
 	)
-	if canCopyMedia(q) {
-		sentID, sendErr = s.d.Sender.CopyWithCaption(ctx, g.ChatID, q.MessageID, postText(view, true))
-		if sendErr != nil {
-			if s.d.Sender.OutcomeUnknown(sendErr) {
-				log.Error("media quote delivery outcome unknown", "error", sendErr)
-				return false, s.setStatus(ctx, q.ID, domain.StatusPublishUnknown,
-					"Telegram media delivery outcome unknown: "+cutRunes(sendErr.Error(), 200))
-			}
-			log.Warn("media copy failed, posting text", "error", sendErr)
-			copyErr = cutRunes(sendErr.Error(), 200)
-			sentID, sendErr = s.d.Sender.SendHTML(ctx, g.ChatID, postText(view, false))
+	for i, f := range forms {
+		sentID, sendErr = f.send()
+		if sendErr == nil || i == len(forms)-1 {
+			break
 		}
-	} else {
-		sentID, sendErr = s.d.Sender.SendHTML(ctx, g.ChatID, postText(view, false))
+		if s.d.Sender.OutcomeUnknown(sendErr) {
+			log.Error("media quote delivery outcome unknown", "form", f.name, "error", sendErr)
+			return false, s.setStatus(ctx, q.ID, domain.StatusPublishUnknown,
+				"Telegram media delivery outcome unknown: "+cutRunes(sendErr.Error(), 200))
+		}
+		log.Warn("post refused, trying a plainer form", "form", f.name, "error", sendErr)
+		notes = append(notes, f.name+" failed, "+strings.ToLower(forms[i+1].name)+" fallback used: "+cutRunes(sendErr.Error(), 200))
 	}
 	if sendErr != nil {
 		status := domain.StatusPublishFailed
@@ -70,8 +85,8 @@ func (s *Scheduler) publishQuote(ctx context.Context, g domain.GroupSettings, la
 			"Telegram message was sent, but DB finalization failed: "+cutRunes(err.Error(), 200))
 	}
 
-	if copyErr != "" {
-		s.appendError(ctx, q.ID, "Media copy failed, text fallback used: "+copyErr)
+	for _, note := range notes {
+		s.appendError(ctx, q.ID, note)
 	}
 	if g.PinEnabled() {
 		// A quote that could not be pinned is still published.

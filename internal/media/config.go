@@ -37,6 +37,9 @@ var (
 	retryBaseDelay   = 300 * time.Second
 	retryMaxDelay    = 3600 * time.Second
 
+	// pictureTimeout bounds one photo loaded for the final choice of the day.
+	pictureTimeout = 30 * time.Second
+
 	// commandTimeout bounds one ffmpeg or ffprobe run.
 	commandTimeout = 300 * time.Second
 

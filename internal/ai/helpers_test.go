@@ -234,6 +234,7 @@ func newRig(t *testing.T, cfg Config) *rig {
 	s.now = r.clock.now
 	s.rand = func() float64 { return 0.5 } // jitter of exactly one second
 	s.newID = func() string { return testRequestID }
+	s.oneStep = true
 	s.sleep = func(ctx context.Context, d time.Duration) error {
 		r.mu.Lock()
 		r.pauses = append(r.pauses, d)

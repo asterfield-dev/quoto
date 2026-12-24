@@ -15,6 +15,10 @@ type Sender interface {
 	// CopyWithCaption copies message messageID of the same chat as a new message
 	// with the given HTML caption. Same retry rule as SendHTML.
 	CopyWithCaption(ctx context.Context, chatID, messageID int64, captionHTML string) (newMessageID int64, err error)
+	// SendRich posts a rich message: HTML with the files it shows in place. Same
+	// retry rule as SendHTML. A file that could not be fetched for a re-upload is
+	// a failure that did not deliver.
+	SendRich(ctx context.Context, chatID int64, post RichPost) (messageID int64, err error)
 	// Pin pins a message without notifying. No retry.
 	Pin(ctx context.Context, chatID, messageID int64) error
 	// Unpin takes one message out of the chat's pinned list. No retry.
@@ -39,4 +43,32 @@ type Sender interface {
 	// ChatNotFound reports Telegram's "chat not found" answer; the scheduler
 	// then marks the group inactive.
 	ChatNotFound(err error) bool
+}
+
+// RichMedia is one file of a rich message. The HTML refers to it by ID:
+// <img src="tg://photo?id=ID"/>, tg://video or tg://audio.
+type RichMedia struct {
+	ID     string // 1 to 64 characters of A-Z, a-z, 0-9, _ and -
+	Kind   string // content type; see RichTag
+	FileID string
+}
+
+// RichPost is a message in Telegram's rich HTML with the files it shows.
+type RichPost struct {
+	HTML  string
+	Media []RichMedia
+}
+
+// RichTag is the element that shows a file of this kind in rich HTML and the
+// host of its tg:// link; ok is false for a kind a rich message cannot show.
+func RichTag(kind string) (tag, host string, ok bool) {
+	switch kind {
+	case ContentPhoto, ContentImage:
+		return "img", "photo", true
+	case ContentVideo, ContentAnimation, ContentVideoNote:
+		return "video", "video", true
+	case ContentVoice, ContentAudio:
+		return "audio", "audio", true
+	}
+	return "", "", false
 }

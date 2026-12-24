@@ -100,7 +100,12 @@ func (s *Scheduler) processGroup(ctx context.Context, g domain.GroupSettings, w 
 
 	// The model is asked once per day. Asking for the chat's language is part of
 	// the same request, and only a chat nobody has claimed a language for needs it.
-	res := s.d.Evaluator.Evaluate(ctx, day.Payload(names), g.Language == "")
+	res := s.d.Evaluator.Evaluate(ctx, domain.EvalRequest{
+		Messages:       day.Payload(names),
+		DetectLanguage: g.Language == "",
+		Taste:          s.taste(ctx, g.ChatID),
+		Picture:        s.pictureLoader(g, day.Messages),
+	})
 	if err := ctx.Err(); err != nil {
 		// A shutdown cancelled the call: its answer is a failure by the
 		// evaluator's own contract, not a verdict. Nothing is recorded; the next
@@ -193,6 +198,47 @@ func (s *Scheduler) processGroup(ctx context.Context, g domain.GroupSettings, w 
 	return s.sendBoringNotice(cctx, lang, quote)
 }
 
+const (
+	// tasteDays is how far back a chat's reactions still say what it likes.
+	tasteDays    = 180
+	tasteLiked   = 12
+	tasteIgnored = 8
+)
+
+// taste is what the group reacted to before. Without it the day is judged all
+// the same.
+func (s *Scheduler) taste(ctx context.Context, chatID int64) domain.Taste {
+	if s.d.History == nil {
+		return domain.Taste{}
+	}
+	t, err := s.d.History.Taste(ctx, chatID, s.now().AddDate(0, 0, -tasteDays), tasteLiked, tasteIgnored)
+	if err != nil {
+		if ctx.Err() == nil {
+			s.log.Warn("reading what the group liked failed", "chat_id", chatID, "error", err)
+		}
+		return domain.Taste{}
+	}
+	return t
+}
+
+// pictureLoader gives the model the photos of the day, unless the group switched
+// media analysis off.
+func (s *Scheduler) pictureLoader(g domain.GroupSettings, messages []domain.WindowMessage) func(context.Context, int64) ([]byte, error) {
+	if s.d.Pictures == nil || !g.MediaAnalysisEnabled() {
+		return nil
+	}
+	return func(ctx context.Context, id int64) ([]byte, error) {
+		for _, m := range messages {
+			if m.ID == id && m.Media != nil {
+				return s.d.Pictures.Picture(ctx, domain.MediaSource{
+					Kind: contentTypeOf(m), FileID: m.Media.FileID, MimeType: m.Media.MimeType, FileSize: m.Media.FileSize,
+				})
+			}
+		}
+		return nil, fmt.Errorf("message %d has no photo", id)
+	}
+}
+
 // skipSmallDay clears the window of a day with fewer messages than the group's
 // minimum. It is silent: the group is told nothing.
 func (s *Scheduler) skipSmallDay(ctx context.Context, chatID int64, w domain.Window, count, minMessages int) error {
@@ -264,27 +310,37 @@ func (s *Scheduler) newQuote(g domain.GroupSettings, w domain.Window, ev scoring
 		DecisionReason: ev.ReasonText,
 		OperationError: operationError,
 	}
-	if g.ContextEnabled() {
-		n.Context = contextEntries(ev, names, lang)
+	context := ev.Context
+	if !g.ContextEnabled() || len(context) == 0 {
+		// The quote alone; it is stored only when it has a file to show.
+		context = []domain.WindowMessage{*best}
 	}
+	n.Context = contextEntries(context, best.ID, names, lang)
 	return n
 }
 
 // contextEntries is the snapshot of the context messages as the post will show
 // them. A person core has no name for is "Anonymous" in the group's language.
-func contextEntries(ev scoring.Evaluation, names map[int64]string, lang string) []domain.ContextEntry {
-	entries := make([]domain.ContextEntry, 0, len(ev.Context))
-	for _, m := range ev.Context {
+func contextEntries(messages []domain.WindowMessage, primaryID int64, names map[int64]string, lang string) []domain.ContextEntry {
+	entries := make([]domain.ContextEntry, 0, len(messages))
+	for _, m := range messages {
 		author, ok := names[m.UserID]
 		if !ok {
 			author = i18n.T(lang, "common.anonymous")
 		}
-		entries = append(entries, domain.ContextEntry{
+		e := domain.ContextEntry{
 			MessageID: m.MessageID,
 			Author:    author,
 			Text:      scoring.ResolvedText(m),
-			IsPrimary: m.ID == ev.Best.ID,
-		})
+			IsPrimary: m.ID == primaryID,
+		}
+		if kind := contentTypeOf(m); domain.IsMedia(kind) {
+			e.Kind, e.Caption = kind, m.Caption
+			if m.Media != nil {
+				e.FileID = m.Media.FileID
+			}
+		}
+		entries = append(entries, e)
 	}
 	return entries
 }

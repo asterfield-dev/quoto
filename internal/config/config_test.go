@@ -30,7 +30,7 @@ func TestLoadDefaults(t *testing.T) {
 	if c.BotUsername != "quototbot" {
 		t.Errorf("username %q", c.BotUsername)
 	}
-	if c.AnthropicEvalModel != "claude-opus-5-5" || c.AnthropicMediaModel != "claude-sonnet-5-5" {
+	if c.AnthropicEvalModel != "claude-opus-5-6" || c.AnthropicMediaModel != "claude-sonnet-5-6" {
 		t.Errorf("anthropic defaults %q %q", c.AnthropicEvalModel, c.AnthropicMediaModel)
 	}
 	if c.OpenRouterMediaModel != "google/gemini-3.5-flash-lite" || c.OpenRouterMediaFallback != "google/gemini-3.1-flash-lite" {

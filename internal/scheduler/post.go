@@ -8,6 +8,7 @@ import (
 
 	"github.com/asterfield-dev/quoto/internal/domain"
 	"github.com/asterfield-dev/quoto/internal/i18n"
+	"github.com/asterfield-dev/quoto/internal/post"
 )
 
 // mediaCaptionLimit is Telegram's caption limit. It is counted in code points
@@ -34,12 +35,13 @@ var mediaCopyTypes = map[string]bool{
 	domain.ContentImage:     true,
 	domain.ContentVideo:     true,
 	domain.ContentAnimation: true,
-	domain.ContentVideoNote: true,
 	domain.ContentVoice:     true,
 	domain.ContentAudio:     true,
 }
 
-// canCopyMedia says the quote is published as a copy of the original message.
+// canCopyMedia says the quote is published as a copy of the original message. A
+// video message has no caption, so a copy of one would lose the whole post but
+// the video.
 func canCopyMedia(q domain.Quote) bool {
 	return mediaCopyTypes[contentType(q)] && q.MessageID != 0
 }
@@ -57,8 +59,7 @@ type postView struct {
 	Quote domain.Quote
 	// Author is the name of the quoted person, already localised when unknown.
 	Author string
-	// Stars and ReactionCount make the info line.
-	Stars         string
+	// ReactionCount and the day make the info line.
 	ReactionCount int
 	MsgLink       string
 	DetailsLink   string
@@ -67,33 +68,37 @@ type postView struct {
 	Note string
 }
 
-// contextLine is one line of a quote's context as the post prints it.
-type contextLine struct {
-	Author  string
-	Text    string
-	Primary bool
+// contextLines is the quote's stored context when it is a dialogue: at least two
+// lines with something to show. A single one is the quote itself.
+func contextLines(q domain.Quote, lang string) []post.Line {
+	if lines := post.Lines(q.Context, lang); len(lines) > 1 {
+		return lines
+	}
+	return nil
 }
 
-// contextLines reads the quote's stored context. The context counts only when
-// at least two lines have text, a single one is the quote itself. A line
-// without an author gets "Anonymous" in the post's language.
-func contextLines(q domain.Quote, lang string) []contextLine {
-	var lines []contextLine
-	for _, e := range q.Context {
-		text := domain.PyStrip(e.Text)
-		if text == "" {
-			continue
-		}
-		author := e.Author
-		if author == "" {
-			author = i18n.T(lang, "common.anonymous")
-		}
-		lines = append(lines, contextLine{Author: author, Text: text, Primary: e.IsPrimary})
+// richPost is the quote as a rich message that shows the files of the dialogue
+// where they stood in the chat. ok is false when the ordinary post does as well:
+// a dialogue without files, or a lone file, which a copy of its message shows
+// natively. A lone video message is the exception, because Telegram gives those
+// no caption.
+func richPost(v postView) (domain.RichPost, bool) {
+	lines := post.Lines(v.Quote.Context, v.Lang)
+	if !post.Embeds(lines) || len(lines) == 1 && lines[0].Kind != domain.ContentVideoNote {
+		return domain.RichPost{}, false
 	}
-	if len(lines) <= 1 {
-		return nil
+	var album post.Album
+	html := "<h3>" + post.Heading(quoteTitle(v.Lang, contentType(v.Quote))) + "</h3>" + album.Quote(lines, v.Lang)
+	if v.Note != "" {
+		html += "<p><i>" + v.Note + "</i></p>"
 	}
-	return lines
+	html += "<footer>" + infoLine(v) + " · " + footer(v) + "</footer>"
+	return domain.RichPost{HTML: html, Media: album.Media}, true
+}
+
+func footer(v postView) string {
+	return "<a href='" + v.MsgLink + "'>" + i18n.T(v.Lang, "common.original") + "</a> · " +
+		"<a href='" + v.DetailsLink + "'>" + i18n.T(v.Lang, "common.details") + "</a> · #quoto"
 }
 
 // postText builds the quote post: title, the quote in a blockquote, the info
@@ -106,26 +111,27 @@ func postText(v postView, mediaCaption bool) string {
 	lines := contextLines(q, v.Lang)
 
 	info := infoLine(v)
-	footer := "<a href='" + v.MsgLink + "'>" + i18n.T(v.Lang, "common.original") + "</a> · " +
-		"<a href='" + v.DetailsLink + "'>" + i18n.T(v.Lang, "common.details") + "</a> · #quoto"
+	words, fileKind := domain.SplitCanonical(q.Text)
+	if mediaCaption {
+		fileKind = "" // the file is right above the caption
+	}
 
 	compose := func(body string) string {
 		parts := []string{quoteTitle(v.Lang, contentType(q)), "<blockquote>" + body + "</blockquote>", info}
 		if v.Note != "" && !mediaCaption {
 			parts = append(parts, "<i>"+v.Note+"</i>")
 		}
-		parts = append(parts, footer)
+		parts = append(parts, footer(v))
 		return strings.Join(parts, "\n\n")
 	}
 
-	var body string
-	switch {
-	case len(lines) > 0 && !mediaCaption:
-		body = contextBody(lines, 0)
-	case len(lines) > 0:
-		body = contextBody(lines, mediaCaptionContextLimit)
-	default:
-		body = quoteBody(displayText(q.Text, mediaCaption), safeAuthor)
+	limit := post.QuoteLimit
+	if mediaCaption {
+		limit = mediaCaptionQuoteLimit
+	}
+	body := quoteBody(post.Plain(words, fileKind, v.Lang, limit), safeAuthor)
+	if len(lines) > 0 {
+		body = contextBody(lines, v.Lang, mediaCaption)
 	}
 
 	text := compose(body)
@@ -133,38 +139,38 @@ func postText(v postView, mediaCaption bool) string {
 		return text
 	}
 	for _, limit := range captionBodyLimits {
-		text = compose(quoteBody(domain.Truncate(q.Text, limit), safeAuthor))
+		text = compose(quoteBody(domain.Truncate(words, limit), safeAuthor))
 		if domain.RuneLen(text) <= mediaCaptionLimit {
 			return text
 		}
 	}
-	return compose("— <b>" + safeAuthor + "</b>")
+	return compose(quoteBody("", safeAuthor))
 }
 
+// quoteBody is one line signed by its author. A file without a caption leaves
+// only the signature.
 func quoteBody(text, safeAuthor string) string {
-	return "<i>«" + domain.EscapeHTML(text) + "»</i>\n— <b>" + safeAuthor + "</b>"
-}
-
-// displayText is the quote's text for the body: trimmed, and for a media caption
-// cut to mediaCaptionQuoteLimit.
-func displayText(text string, mediaCaption bool) string {
-	if !mediaCaption {
-		return domain.PyStrip(text)
+	signature := "— <b>" + safeAuthor + "</b>"
+	if text == "" {
+		return signature
 	}
-	return domain.Truncate(text, mediaCaptionQuoteLimit)
+	return "<i>«" + domain.EscapeHTML(text) + "»</i>\n" + signature
 }
 
 // contextBody prints the context as a dialogue: the quoted line in italics
-// inside guillemets, the others as they are. textLimit 0 means no cut.
-func contextBody(lines []contextLine, textLimit int) string {
+// inside guillemets, the others as they are, a file by its name.
+func contextBody(lines []post.Line, lang string, mediaCaption bool) string {
 	rendered := make([]string, 0, len(lines))
 	for _, l := range lines {
-		text := l.Text
-		if textLimit > 0 {
-			text = domain.Truncate(text, textLimit)
+		limit := post.ContextLimit
+		switch {
+		case mediaCaption:
+			limit = mediaCaptionContextLimit
+		case l.Primary:
+			limit = post.QuoteLimit
 		}
 		author := domain.EscapeHTML(l.Author)
-		text = domain.EscapeHTML(text)
+		text := domain.EscapeHTML(post.Plain(l.Text, l.Kind, lang, limit))
 		if l.Primary {
 			rendered = append(rendered, "<b>"+author+":</b> <i>«"+text+"»</i>")
 		} else {
@@ -174,15 +180,15 @@ func contextBody(lines []contextLine, textLimit int) string {
 	return strings.Join(rendered, "\n")
 }
 
-// infoLine is "★★★☆☆ · 3 ❤️ · 21 March": stars, the number of reactions of any
-// emoji when there are some, and the day of the window's closing cutoff.
+// infoLine is "3 ❤️ · 21 March": the number of reactions of any emoji when there
+// are some, and the day of the window's closing cutoff. The model's score is on
+// the details card; as stars it said four for nearly every quote.
 func infoLine(v postView) string {
-	parts := []string{"<i>" + v.Stars + "</i>"}
+	date := i18n.FormatDate(v.Lang, v.Quote.QuoteDay, false)
 	if v.ReactionCount > 0 {
-		parts = append(parts, strconv.Itoa(v.ReactionCount)+" ❤️")
+		return strconv.Itoa(v.ReactionCount) + " ❤️ · " + date
 	}
-	parts = append(parts, i18n.FormatDate(v.Lang, v.Quote.QuoteDay, false))
-	return strings.Join(parts, " · ")
+	return date
 }
 
 // quoteTitle is the heading by content type: photos and images, the three video
@@ -221,12 +227,4 @@ func boringText(lang, detailsLink, reason string) string {
 	b.WriteString(i18n.T(lang, "common.details"))
 	b.WriteString("</a> · #quoto")
 	return b.String()
-}
-
-// messageLink is the link to the original message. Supergroup ids carry a -100
-// prefix that t.me/c/ links leave out; any other id is used as it is.
-func messageLink(chatID, messageID int64) string {
-	id := strconv.FormatInt(chatID, 10)
-	id = strings.TrimPrefix(id, "-100")
-	return "https://t.me/c/" + id + "/" + strconv.FormatInt(messageID, 10)
 }

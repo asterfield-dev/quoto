@@ -16,6 +16,14 @@ type ContextEntry struct {
 	Author    string `json:"author"`
 	Text      string `json:"text"`
 	IsPrimary bool   `json:"is_primary"`
+
+	// Kind, Caption and FileID are set for a message with a file: its content
+	// type, what the person wrote under it, and Telegram's file id, which lets
+	// the post show the file itself. Text still holds the canonical text with the
+	// description, which is for the model.
+	Kind    string `json:"kind,omitempty"`
+	Caption string `json:"caption,omitempty"`
+	FileID  string `json:"file_id,omitempty"`
 }
 
 // PinnedQuote is a published quote whose message the bot may still have pinned.
@@ -76,8 +84,8 @@ type NewQuote struct {
 	ContentType string
 	AIModel     string
 	AIBestText  string
-	// Context is stored only when it has more than one message; a single
-	// message is the quote itself.
+	// Context is stored when it has more than one message, or when its only
+	// message carries a file; a single text is the quote itself.
 	Context []ContextEntry
 
 	QuoteDay    time.Time
@@ -113,10 +121,11 @@ func SetNull() TextPatch { return TextPatch{Set: true} }
 
 // EncodeContext serialises the context for quotes.context_snapshot and
 // quotes.context_message_ids. Fewer than two entries store nothing (both NULL,
-// returned as empty strings). The output is valid JSON that Python's json.loads
+// returned as empty strings), except for one with a file, whose id is needed to
+// show it again. The output is valid JSON that Python's json.loads
 // reads, without the spaces after separators Python's default adds.
 func EncodeContext(entries []ContextEntry) (snapshot, ids string) {
-	if len(entries) <= 1 {
+	if len(entries) == 0 || len(entries) == 1 && entries[0].FileID == "" {
 		return "", ""
 	}
 	idList := make([]int64, len(entries))
@@ -143,6 +152,9 @@ func DecodeContext(raw string) []ContextEntry {
 			Author    *string     `json:"author"`
 			Text      *string     `json:"text"`
 			IsPrimary bool        `json:"is_primary"`
+			Kind      string      `json:"kind"`
+			Caption   string      `json:"caption"`
+			FileID    string      `json:"file_id"`
 		}
 		dec := json.NewDecoder(bytes.NewReader(item))
 		dec.UseNumber()
@@ -154,7 +166,8 @@ func DecodeContext(raw string) []ContextEntry {
 		if e.Author != nil {
 			author = *e.Author
 		}
-		out = append(out, ContextEntry{MessageID: id, Author: author, Text: *e.Text, IsPrimary: e.IsPrimary})
+		out = append(out, ContextEntry{MessageID: id, Author: author, Text: *e.Text, IsPrimary: e.IsPrimary,
+			Kind: e.Kind, Caption: e.Caption, FileID: e.FileID})
 	}
 	return out
 }

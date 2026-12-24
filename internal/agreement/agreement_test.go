@@ -215,7 +215,7 @@ func TestHTMLOpensLikeEveryScreen(t *testing.T) {
 // AGR-09 (:118): the signature block carries the title, the version, the effective
 // date, the operator and the contact, in both renderings and on every language.
 func TestSignature(t *testing.T) {
-	if EffectiveDate != "2026-10-18" {
+	if EffectiveDate != "2026-12-24" {
 		t.Errorf("effective date %q", EffectiveDate)
 	}
 	for _, lang := range i18n.Codes() {

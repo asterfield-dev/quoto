@@ -108,6 +108,7 @@ func newE2E(t *testing.T, cfg Config, claudeSrv, orSrv *recorderSrv) *Service {
 		s.orURL = orSrv.URL
 	}
 	s.sleep = func(ctx context.Context, _ time.Duration) error { return ctx.Err() }
+	s.oneStep = true
 	return s
 }
 
@@ -139,7 +140,7 @@ func TestEndToEndEvaluateWithClaude(t *testing.T) {
 	})
 	s := newE2E(t, cfg, claudeSrv, orSrv)
 
-	res := s.Evaluate(context.Background(), twoMessages(), false)
+	res := s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages()})
 	if res.Status != domain.RunParsed || res.ActualModel != "claude-opus-5-5" || len(res.Scores) != 2 || res.Scores[0].Value != 0.7 ||
 		res.DayVerdict == nil || !res.DayVerdict.ShouldPublish {
 		t.Fatalf("result = %+v", res)
@@ -188,7 +189,7 @@ func TestEndToEndEvaluateFallsToOpenRouter(t *testing.T) {
 	orSrv := newRecorderSrv(t, jsonHandler(completionJSON("openai/gpt-6-luna", dayAnswer)))
 	s := newE2E(t, cfg, claudeSrv, orSrv)
 
-	res := s.Evaluate(context.Background(), twoMessages(), true)
+	res := s.Evaluate(context.Background(), domain.EvalRequest{Messages: twoMessages(), DetectLanguage: true})
 	if res.Status != domain.RunParsed || res.ActualModel != "openai/gpt-6-luna" || res.Usage == nil || *res.Usage.CostUSD != 0.00042 || *res.Usage.ReasoningTokens != 300 {
 		t.Fatalf("result = %+v (usage %+v)", res, res.Usage)
 	}

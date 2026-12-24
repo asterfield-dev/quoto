@@ -26,7 +26,15 @@ func lockMessage(ctx context.Context, tx pgx.Tx, chatID, messageID int64) (int64
 func (s *Store) SyncAbsolute(ctx context.Context, chatID, messageID int64, counts map[string]int) error {
 	return s.inTx(ctx, func(tx pgx.Tx) error {
 		id, err := lockMessage(ctx, tx, chatID, messageID)
-		if err != nil || id == 0 {
+		if err != nil {
+			return err
+		}
+		if id == 0 {
+			total := 0
+			for _, n := range counts {
+				total += max(0, n)
+			}
+			_, err := tx.Exec(ctx, `UPDATE quotes SET post_reactions = $3 WHERE group_id = $1 AND bot_message_id = $2`, chatID, messageID, total)
 			return err
 		}
 		rows, err := tx.Query(ctx, `SELECT emoji, count FROM reactions WHERE message_db_id = $1 FOR UPDATE`, id)
@@ -76,7 +84,19 @@ func (s *Store) ApplyDelta(ctx context.Context, chatID, messageID int64, deltas 
 	}
 	return s.inTx(ctx, func(tx pgx.Tx) error {
 		id, err := lockMessage(ctx, tx, chatID, messageID)
-		if err != nil || id == 0 {
+		if err != nil {
+			return err
+		}
+		if id == 0 {
+			// The bot's own posts are not stored as messages; the quote keeps their
+			// count. An unknown count stays unknown: a change alone does not say how
+			// many there were.
+			sum := 0
+			for _, n := range deltas {
+				sum += n
+			}
+			_, err := tx.Exec(ctx, `UPDATE quotes SET post_reactions = GREATEST(0, post_reactions + $3)
+				WHERE group_id = $1 AND bot_message_id = $2 AND post_reactions IS NOT NULL`, chatID, messageID, sum)
 			return err
 		}
 		for _, emoji := range sortedKeys(deltas) {

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/asterfield-dev/quoto/internal/domain"
+	"github.com/asterfield-dev/quoto/internal/post"
 )
 
 const (
@@ -23,7 +24,6 @@ func baseView(lang string) postView {
 			QuoteDay: time.Date(2026, 3, 27, 0, 0, 0, 0, time.UTC),
 		},
 		Author:      "User 10",
-		Stars:       "★★★★★",
 		MsgLink:     testMsgLink,
 		DetailsLink: testDetailsLink,
 	}
@@ -43,22 +43,22 @@ func TestPostTextGolden(t *testing.T) {
 		{"en, a plain quote", func() postView { return baseView("en") },
 			"🏆 <b>Quote of the Day</b>\n\n" +
 				"<blockquote><i>«line 10»</i>\n— <b>User 10</b></blockquote>\n\n" +
-				"<i>★★★★★</i> · 27 March\n\n" +
+				"27 March\n\n" +
 				"<a href='" + testMsgLink + "'>Original</a> · <a href='" + testDetailsLink + "'>Details</a> · #quoto"},
 		{"ru, a plain quote", func() postView { return baseView("ru") },
 			"🏆 <b>Цитата дня</b>\n\n" +
 				"<blockquote><i>«line 10»</i>\n— <b>User 10</b></blockquote>\n\n" +
-				"<i>★★★★★</i> · 27 марта\n\n" +
+				"27 марта\n\n" +
 				"<a href='" + testMsgLink + "'>Оригинал</a> · <a href='" + testDetailsLink + "'>Подробнее</a> · #quoto"},
 		{"reactions and a note", func() postView {
 			v := baseView("en")
-			v.Stars, v.ReactionCount = "★★★☆☆", 4
+			v.ReactionCount = 4
 			v.Note = "ℹ️ Counted the last 1500 of 1800 messages — context trimmed due to volume."
 			return v
 		},
 			"🏆 <b>Quote of the Day</b>\n\n" +
 				"<blockquote><i>«line 10»</i>\n— <b>User 10</b></blockquote>\n\n" +
-				"<i>★★★☆☆</i> · 4 ❤️ · 27 March\n\n" +
+				"4 ❤️ · 27 March\n\n" +
 				"<i>ℹ️ Counted the last 1500 of 1800 messages — context trimmed due to volume.</i>\n\n" +
 				"<a href='" + testMsgLink + "'>Original</a> · <a href='" + testDetailsLink + "'>Details</a> · #quoto"},
 		// tests/test_scheduler.py::test_publish_quote_message_escapes_quote_and_author_html (SCH-25)
@@ -69,7 +69,7 @@ func TestPostTextGolden(t *testing.T) {
 		},
 			"🏆 <b>Quote of the Day</b>\n\n" +
 				"<blockquote><i>«1 &lt; 2 &amp; 3 &quot;q&quot; &#x27;a&#x27;»</i>\n— <b>Alice &amp; Bob</b></blockquote>\n\n" +
-				"<i>★★★★★</i> · 27 March\n\n" +
+				"27 March\n\n" +
 				"<a href='" + testMsgLink + "'>Original</a> · <a href='" + testDetailsLink + "'>Details</a> · #quoto"},
 		{"the text is trimmed", func() postView {
 			v := baseView("en")
@@ -78,7 +78,7 @@ func TestPostTextGolden(t *testing.T) {
 		},
 			"🏆 <b>Quote of the Day</b>\n\n" +
 				"<blockquote><i>«spaced out»</i>\n— <b>User 10</b></blockquote>\n\n" +
-				"<i>★★★★★</i> · 27 March\n\n" +
+				"27 March\n\n" +
 				"<a href='" + testMsgLink + "'>Original</a> · <a href='" + testDetailsLink + "'>Details</a> · #quoto"},
 		// tests/test_scheduler.py::test_publish_quote_message_renders_context_dialog (SCH-29)
 		{"a context dialogue", func() postView {
@@ -88,7 +88,7 @@ func TestPostTextGolden(t *testing.T) {
 		},
 			"🏆 <b>Quote of the Day</b>\n\n" +
 				"<blockquote><b>Alice &lt;A&gt;:</b> setup &amp; context\n<b>Bob:</b> <i>«punch &lt;line&gt;»</i></blockquote>\n\n" +
-				"<i>★★★★★</i> · 27 March\n\n" +
+				"27 March\n\n" +
 				"<a href='" + testMsgLink + "'>Original</a> · <a href='" + testDetailsLink + "'>Details</a> · #quoto"},
 		{"one line of context is the quote itself", func() postView {
 			v := baseView("en")
@@ -97,7 +97,7 @@ func TestPostTextGolden(t *testing.T) {
 		},
 			"🏆 <b>Quote of the Day</b>\n\n" +
 				"<blockquote><i>«line 10»</i>\n— <b>User 10</b></blockquote>\n\n" +
-				"<i>★★★★★</i> · 27 March\n\n" +
+				"27 March\n\n" +
 				"<a href='" + testMsgLink + "'>Original</a> · <a href='" + testDetailsLink + "'>Details</a> · #quoto"},
 		{"empty context lines are not counted", func() postView {
 			v := baseView("en")
@@ -106,7 +106,7 @@ func TestPostTextGolden(t *testing.T) {
 		},
 			"🏆 <b>Quote of the Day</b>\n\n" +
 				"<blockquote><b>Alice &lt;A&gt;:</b> setup &amp; context\n<b>Bob:</b> <i>«punch &lt;line&gt;»</i></blockquote>\n\n" +
-				"<i>★★★★★</i> · 27 March\n\n" +
+				"27 March\n\n" +
 				"<a href='" + testMsgLink + "'>Original</a> · <a href='" + testDetailsLink + "'>Details</a> · #quoto"},
 		// doc §7.2 F12: a context line without an author reads "Anonymous" in the group's language.
 		{"an anonymous context author, ru", func() postView {
@@ -116,7 +116,7 @@ func TestPostTextGolden(t *testing.T) {
 		},
 			"🏆 <b>Цитата дня</b>\n\n" +
 				"<blockquote><b>Аноним:</b> раз\n<b>Боб:</b> <i>«два»</i></blockquote>\n\n" +
-				"<i>★★★★★</i> · 27 марта\n\n" +
+				"27 марта\n\n" +
 				"<a href='" + testMsgLink + "'>Оригинал</a> · <a href='" + testDetailsLink + "'>Подробнее</a> · #quoto"},
 	}
 	for _, tt := range tests {
@@ -167,7 +167,7 @@ func TestQuoteTitle(t *testing.T) {
 
 // doc inventory 03 §1.6: the copied media is chosen by content type and needs an original.
 func TestCanCopyMedia(t *testing.T) {
-	for _, kind := range []string{"photo", "image", "video", "animation", "video_note", "voice", "audio"} {
+	for _, kind := range []string{"photo", "image", "video", "animation", "voice", "audio"} {
 		if !canCopyMedia(domain.Quote{ContentType: kind, MessageID: 5}) {
 			t.Errorf("%s should be copied", kind)
 		}
@@ -175,7 +175,7 @@ func TestCanCopyMedia(t *testing.T) {
 			t.Errorf("%s without an original message cannot be copied", kind)
 		}
 	}
-	for _, kind := range []string{"text", "", "sticker", "document", "unknown"} {
+	for _, kind := range []string{"text", "", "video_note", "sticker", "document", "unknown"} {
 		if canCopyMedia(domain.Quote{ContentType: kind, MessageID: 5}) {
 			t.Errorf("%q is posted as text", kind)
 		}
@@ -237,7 +237,7 @@ func TestMediaCaptionShortening(t *testing.T) {
 	}
 	probe := emptyAuthor("")
 	probe.Quote.Text = ""
-	overhead := domain.RuneLen(postText(probe, true)) // with no text and no author
+	overhead := domain.RuneLen(postText(probe, true)) + domain.RuneLen("<i>«»</i>\n") // with no text and no author
 	steps := []struct {
 		name     string
 		authorLn int
@@ -330,8 +330,8 @@ func TestMessageLink(t *testing.T) {
 		{-1009999999999, 1, "https://t.me/c/9999999999/1"},
 	}
 	for _, tt := range tests {
-		if got := messageLink(tt.chat, tt.msg); got != tt.want {
-			t.Errorf("messageLink(%d, %d) = %q, want %q", tt.chat, tt.msg, got, tt.want)
+		if got := post.MessageLink(tt.chat, tt.msg); got != tt.want {
+			t.Errorf("MessageLink(%d, %d) = %q, want %q", tt.chat, tt.msg, got, tt.want)
 		}
 	}
 }

@@ -88,7 +88,7 @@ func (s *Store) Create(ctx context.Context, n domain.NewQuote) (domain.Quote, bo
 // MarkPublished implements domain.Quotes.
 func (s *Store) MarkPublished(ctx context.Context, id, botMessageID int64, reason string) error {
 	_, err := s.pool.Exec(ctx, `
-		UPDATE quotes SET bot_message_id = $2, decision_status = $3, status_changed_at = $4,
+		UPDATE quotes SET bot_message_id = $2, decision_status = $3, status_changed_at = $4, post_reactions = 0,
 			decision_reason = COALESCE(NULLIF($5::text, ''), decision_reason), operation_error = NULL
 		WHERE id = $1`, id, botMessageID, domain.StatusPublished, s.utcNow(), reason)
 	return err

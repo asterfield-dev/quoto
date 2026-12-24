@@ -40,6 +40,7 @@ type claudeRecord struct {
 	RequestID               string             `json:"request_id"`
 	Attempt                 int                `json:"attempt"`
 	Provider                string             `json:"provider"`
+	Step                    string             `json:"step,omitempty"` // empty for the day itself, see askSpec
 	IncludeDayVerdict       bool               `json:"include_day_verdict"`
 	DetectInterfaceLanguage bool               `json:"detect_interface_language"`
 	MessageCount            int                `json:"message_count"`

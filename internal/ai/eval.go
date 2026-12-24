@@ -22,6 +22,7 @@ const (
 	errNoKeys        = "No AI provider key is configured for automatic day verdict evaluation."
 	errBreakerOpen   = "AI providers temporarily unavailable (circuit breaker open)."
 	errEmptyResponse = "AI returned an empty response for automatic day verdict evaluation."
+	errSchemaFailed  = "the answer did not match the response schema"
 	errEvalFailed    = "AI evaluation failed before a valid automatic day verdict was produced."
 )
 
@@ -78,7 +79,8 @@ type evalRun struct {
 // always returns a result: a run that failed has every message scored 0.5 in
 // input order and DayVerdictError set, so the caller can tell a technical
 // failure from a boring day.
-func (s *Service) Evaluate(ctx context.Context, msgs []domain.EvalMessage, detectLanguage bool) domain.EvalResult {
+func (s *Service) Evaluate(ctx context.Context, req domain.EvalRequest) domain.EvalResult {
+	msgs, detectLanguage := req.Messages, req.DetectLanguage
 	cands := s.evalCandidates()
 	requested := s.cfg.OpenRouterEvalModel
 	if len(cands) > 0 {
@@ -100,6 +102,9 @@ func (s *Service) Evaluate(ctx context.Context, msgs []domain.EvalMessage, detec
 
 	run.requestID = s.newID()
 	run.payload = userPayload(msgs)
+	if history := historyBlock(req.Taste); history != "" {
+		run.payload = history + "DAY\n" + run.payload
+	}
 	run.system = dayPrompt + injectionGuard
 	if detectLanguage {
 		run.system += languageDetectionPrompt
@@ -115,6 +120,9 @@ func (s *Service) Evaluate(ctx context.Context, msgs []domain.EvalMessage, detec
 		}
 		if res.Status == domain.RunParsed {
 			s.breakerSuccess()
+			if c.provider == providerAnthropic && !s.oneStep {
+				res = s.final(ctx, req, res)
+			}
 			return res
 		}
 		if ctx.Err() != nil {
@@ -246,6 +254,17 @@ func (r *evalRun) claude(ctx context.Context, model string) domain.EvalResult {
 			}
 			s.log.Warn("claude declined to evaluate the day", "model", actual, "category", label)
 			return r.failure(domain.RunAIFailed, actual, &usage, fmt.Sprintf("The model declined to evaluate the day (%s).", label))
+		}
+		if resp.StopReason == claude.StopSchemaFailed {
+			// The API gave up on making the answer match the schema. What it sent is
+			// not to be used, and the same request can succeed on a second try.
+			rec.Error = errorRec{Type: "SchemaEnforcementFailed", Message: errSchemaFailed}
+			s.writeAudit(rec)
+			s.log.Warn("claude answer did not match the schema", "model", actual, "attempt", attempt+1, "of", claudeAttempts)
+			if attempt < claudeAttempts-1 {
+				continue
+			}
+			return r.failure(domain.RunParseFailed, actual, &usage, errEvalFailed)
 		}
 		if resp.StopReason == "max_tokens" {
 			s.log.Warn("claude answer was cut off (stop_reason=max_tokens)", "model", actual)

@@ -3,11 +3,10 @@
 // Package scoring turns a day's stored messages into what the model is asked
 // about, and the model's answer into the quote to publish: the #quoto filter,
 // the cap on how many messages go out, the payload, the pick of the primary
-// message, its context and its stars. It does no I/O and holds no state.
+// message and its context. It does no I/O and holds no state.
 package scoring
 
 import (
-	"math"
 	"strings"
 	"unicode"
 
@@ -171,17 +170,6 @@ type Breakdown struct {
 // Total is the quote's score.
 func (b Breakdown) Total() float64 { return b.AI }
 
-// Stars renders the score as five stars. The count is Python's
-// round(total*5): halves go to the even neighbour, so 0.5 stars is none and
-// 1.5 is one, which math.Round would turn into one and two.
-func (b Breakdown) Stars() string {
-	n := 0
-	if v := b.AI * 5; !math.IsNaN(v) {
-		n = int(math.Max(0, math.Min(5, math.RoundToEven(v))))
-	}
-	return strings.Repeat("★", n) + strings.Repeat("☆", 5-n)
-}
-
 // Evaluation is the model's answer applied to a day.
 type Evaluation struct {
 	// Best is the picked message; nil when the model scored no eligible one.
@@ -250,7 +238,7 @@ func Pick(d Day, res domain.EvalResult) Evaluation {
 	if v, ok := scores[best.ID]; ok {
 		ev.Breakdown.AI = v
 	}
-	if fallback != nil && fallback.ID != best.ID {
+	if fallback != nil && fallback.ID != best.ID && !res.Final {
 		ev.Breakdown.BestText = ResolvedText(*fallback)
 	}
 	ev.Context = validContext(res.QuoteChoice, d.Messages, best)

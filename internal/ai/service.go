@@ -56,7 +56,7 @@ const (
 // code never assigns them. Max-token ceilings and the OpenRouter timeouts are
 // the Python ones (doc section 4.2).
 var (
-	claudeEvalMaxTokens  = 32000
+	claudeEvalMaxTokens  = 64000 // thinking counts against it
 	claudeMediaMaxTokens = 8000
 	orEvalMaxTokens      = 32000
 
@@ -109,6 +109,8 @@ type Service struct {
 	sleep func(ctx context.Context, d time.Duration) error
 	rand  func() float64 // [0, 1), for backoff jitter
 	newID func() string  // request ids
+	// oneStep leaves out the final choice, for the tests of the first step.
+	oneStep bool
 
 	// One breaker and one media cooldown for the whole process, as before: a
 	// provider that is down is down for every group.

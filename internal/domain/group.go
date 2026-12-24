@@ -47,7 +47,7 @@ const (
 // second only for a change that needs fresh consent: every group below it
 // publishes nothing until an admin accepts again.
 const (
-	DocumentVersion    = "1.2"
+	DocumentVersion    = "1.3"
 	MinAcceptedVersion = "1.2"
 )
 
