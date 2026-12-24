@@ -34,6 +34,10 @@ const (
 	MessagesURL = DefaultBaseURL + MessagesPath
 	// APIVersion is the anthropic-version header.
 	APIVersion = "2023-06-01"
+	// StopSchemaFailed is the stop reason of a structured answer the API could not
+	// make match its schema. It comes with HTTP 200, and the text is to be thrown
+	// away.
+	StopSchemaFailed = "schema_enforcement_failed"
 	// FallbackBeta is the anthropic-beta value that enables `fallbacks`.
 	FallbackBeta = "server-side-fallback-2026-07-01"
 )

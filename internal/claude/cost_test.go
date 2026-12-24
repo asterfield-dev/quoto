@@ -13,6 +13,8 @@ func near(a, b float64) bool { return math.Abs(a-b) < 1e-9 }
 func TestCostCacheReadPrices(t *testing.T) {
 	c := Counts{CacheRead: 1_000_000}
 	for model, want := range map[string]float64{
+		"claude-opus-5-6":   0.2, // $4 x 0.05
+		"claude-sonnet-5-6": 0.1, // $2 x 0.05
 		"claude-sonnet-5-5": 0.2, // $2 x 0.1
 		"claude-opus-5-5":   0.2, // $4 x 0.05
 	} {

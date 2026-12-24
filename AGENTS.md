@@ -32,9 +32,9 @@ default, and production-minded.
 - Every Claude request carries `fallbacks: "default"` (beta
   `server-side-fallback-2026-07-01`): a safety decline is re-run in the same
   call on the model Anthropic recommends, and `actual_model` names the one that
-  answered. A cyber decline goes from Opus 5.5 to Claude Opus 4.8 and from
-  Sonnet 5.5 to Claude Sonnet 5, both covered by the agreement; check where the
-  fallback goes before switching either model.
+  answered. Opus 5.6 may fall back to Claude Opus 5.5, 5 or 4.8 and Sonnet 5.6 to
+  Claude Sonnet 5.5 or 5, all covered by the agreement; check where the fallback
+  goes before switching either model.
 - A group's data reaches Claude or OpenRouter only once the group accepted
   agreement 1.2 or later: `agreement.MIN_ACCEPTED_VERSION`, checked against
   `group_settings.agreement_version`. Until then media is described from

@@ -147,9 +147,9 @@ func load(lookup func(string) (string, bool), environ []string) (Config, error) 
 		BotAPIFilesDir:  strings.TrimRight(get("BOT_API_FILES_DIR"), "/"),
 
 		AnthropicKey:         get("ANTHROPIC_API_KEY"),
-		AnthropicEvalModel:   keepEmpty("ANTHROPIC_EVAL_MODEL", "claude-opus-5-5"),
-		AnthropicEvalEffort:  withDefault("ANTHROPIC_EVAL_EFFORT", "medium"),
-		AnthropicMediaModel:  keepEmpty("ANTHROPIC_MEDIA_MODEL", "claude-sonnet-5-5"),
+		AnthropicEvalModel:   keepEmpty("ANTHROPIC_EVAL_MODEL", "claude-opus-5-6"),
+		AnthropicEvalEffort:  withDefault("ANTHROPIC_EVAL_EFFORT", "high"),
+		AnthropicMediaModel:  keepEmpty("ANTHROPIC_MEDIA_MODEL", "claude-sonnet-5-6"),
 		AnthropicMediaEffort: withDefault("ANTHROPIC_MEDIA_EFFORT", "medium"),
 
 		OpenRouterKey:           get("OPENROUTER_API_KEY"),

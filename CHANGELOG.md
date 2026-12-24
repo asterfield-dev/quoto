@@ -11,6 +11,17 @@ See [`docs/versioning.md`](docs/versioning.md) for what the numbers mean and
 
 ## Unreleased
 
+### Changed
+
+- **Claude Opus 5.6 picks the quote**, at `high` effort instead of `medium`, and
+  Claude Sonnet 5.6 describes photos, images and stickers. Prices per token are
+  the same as before. The defaults of `ANTHROPIC_EVAL_MODEL`,
+  `ANTHROPIC_EVAL_EFFORT` and `ANTHROPIC_MEDIA_MODEL` changed; a deployment that
+  sets them keeps its own values. Opus 5.6 needs 30-day data retention on the
+  Anthropic account, which is what the user agreement already says.
+- An answer the API could not fit to the response schema is thrown away and
+  asked for once more, then the day goes to OpenRouter.
+
 ## v1.0.3 - 2026-11-30
 
 Quoto stops piling up pins. A group keeps the last three days of quotes

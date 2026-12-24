@@ -101,7 +101,7 @@ func TestEvaluateWithClaude(t *testing.T) {
 	}
 	// CLA-06: the request.
 	req := r.claude.calls[0]
-	if req.Model != "claude-sonnet-5-5" || req.MaxTokens != 32000 || req.Effort != "medium" {
+	if req.Model != "claude-sonnet-5-5" || req.MaxTokens != 64000 || req.Effort != "medium" {
 		t.Errorf("req = %+v", req)
 	}
 	if !strings.Contains(req.System, "quote curator") || !strings.HasSuffix(req.System, injectionGuard) || req.System != dayPrompt+injectionGuard {
@@ -436,6 +436,32 @@ func TestEvaluateClaudeBadAnswers(t *testing.T) {
 			}
 		})
 	}
+
+	t.Run("a schema failure is thrown away and asked again", func(t *testing.T) {
+		r := newRig(t, fullConfig())
+		broken := claudeAnswer("claude-opus-5-6", dayAnswer)
+		broken.StopReason = claude.StopSchemaFailed
+		r.claude.reply = claudeSeq(broken, claudeAnswer("claude-opus-5-6", dayAnswer))
+		res := r.s.Evaluate(context.Background(), twoMessages(), false)
+		if res.Status != domain.RunParsed || len(r.claude.calls) != 2 || r.router.count() != 0 {
+			t.Errorf("claude %d router %d res %+v", len(r.claude.calls), r.router.count(), res)
+		}
+		if got := sub(t, r.audit.record(t, 0), "error", "type"); got != "SchemaEnforcementFailed" {
+			t.Errorf("audit error = %v", got)
+		}
+	})
+
+	t.Run("a schema failure on both tries goes down the chain", func(t *testing.T) {
+		r := newRig(t, fullConfig())
+		broken := claudeAnswer("claude-opus-5-6", dayAnswer)
+		broken.StopReason = claude.StopSchemaFailed
+		r.claude.reply = claudeSeq(broken, broken)
+		r.router.reply = orSeq(chatCompletion("openai/gpt-6-luna", dayAnswer))
+		res := r.s.Evaluate(context.Background(), twoMessages(), false)
+		if len(r.claude.calls) != 2 || res.ActualModel != "openai/gpt-6-luna" {
+			t.Errorf("claude %d res %+v", len(r.claude.calls), res)
+		}
+	})
 
 	t.Run("max_tokens is only a warning", func(t *testing.T) {
 		r := newRig(t, fullConfig())

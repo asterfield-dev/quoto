@@ -22,6 +22,7 @@ const (
 	errNoKeys        = "No AI provider key is configured for automatic day verdict evaluation."
 	errBreakerOpen   = "AI providers temporarily unavailable (circuit breaker open)."
 	errEmptyResponse = "AI returned an empty response for automatic day verdict evaluation."
+	errSchemaFailed  = "the answer did not match the response schema"
 	errEvalFailed    = "AI evaluation failed before a valid automatic day verdict was produced."
 )
 
@@ -246,6 +247,17 @@ func (r *evalRun) claude(ctx context.Context, model string) domain.EvalResult {
 			}
 			s.log.Warn("claude declined to evaluate the day", "model", actual, "category", label)
 			return r.failure(domain.RunAIFailed, actual, &usage, fmt.Sprintf("The model declined to evaluate the day (%s).", label))
+		}
+		if resp.StopReason == claude.StopSchemaFailed {
+			// The API gave up on making the answer match the schema. What it sent is
+			// not to be used, and the same request can succeed on a second try.
+			rec.Error = errorRec{Type: "SchemaEnforcementFailed", Message: errSchemaFailed}
+			s.writeAudit(rec)
+			s.log.Warn("claude answer did not match the schema", "model", actual, "attempt", attempt+1, "of", claudeAttempts)
+			if attempt < claudeAttempts-1 {
+				continue
+			}
+			return r.failure(domain.RunParseFailed, actual, &usage, errEvalFailed)
 		}
 		if resp.StopReason == "max_tokens" {
 			s.log.Warn("claude answer was cut off (stop_reason=max_tokens)", "model", actual)

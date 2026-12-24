@@ -94,8 +94,7 @@ among them, are left out of the day.
 Claude's safety classifiers now and then decline a day of ordinary banter, so
 every request opts into Anthropic's server-side fallback: the API re-runs a
 declined day in the same call on the model Anthropic picks for that kind of
-refusal. For a cyber decline on Opus 5.5 that is Claude Opus 4.8. If that model
-refuses too, Claude runs out of credit, is down or answers with something that
+refusal, an older Claude Opus. If that model refuses too, Claude runs out of credit, is down or answers with something that
 does not parse, the same day goes to OpenRouter's evaluation model and then to
 its fallback. If the whole chain fails, Quoto retries every minute for two
 hours after the cutoff and then gives up on that day.
@@ -154,9 +153,9 @@ in a startup warning. The process stops at start on a value it cannot use.
 | `TELEGRAM_BOT_API_BASE_URL` | no | empty | Self-hosted Bot API server; empty means api.telegram.org, where the agreement renders as HTML instead of rich Markdown |
 | `BOT_API_FILES_DIR` | with the line above | empty | The Bot API server's data directory as this process sees it |
 | `ANTHROPIC_API_KEY` | one of the two keys | empty | Anthropic API key; empty sends scoring and images to OpenRouter only |
-| `ANTHROPIC_EVAL_MODEL` | no | `claude-opus-5-5` | Model that scores the day; set to an empty string to skip Claude |
-| `ANTHROPIC_EVAL_EFFORT` | no | `medium` | `low` to `max`: how much the model thinks before it answers |
-| `ANTHROPIC_MEDIA_MODEL` | no | `claude-sonnet-5-5` | Model that describes photos, images and stickers; empty skips Claude |
+| `ANTHROPIC_EVAL_MODEL` | no | `claude-opus-5-6` | Model that scores the day; set to an empty string to skip Claude |
+| `ANTHROPIC_EVAL_EFFORT` | no | `high` | `low` to `max`: how much the model thinks before it answers |
+| `ANTHROPIC_MEDIA_MODEL` | no | `claude-sonnet-5-6` | Model that describes photos, images and stickers; empty skips Claude |
 | `ANTHROPIC_MEDIA_EFFORT` | no | `medium` | The same, for image descriptions |
 | `OPENROUTER_API_KEY` | one of the two keys | — | OpenRouter key: video, audio, and the fallback for everything else |
 | `OPENROUTER_EVAL_MODEL` | no | `openai/gpt-6-luna` | Scores the day when Claude fails |

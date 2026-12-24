@@ -56,7 +56,7 @@ const (
 // code never assigns them. Max-token ceilings and the OpenRouter timeouts are
 // the Python ones (doc section 4.2).
 var (
-	claudeEvalMaxTokens  = 32000
+	claudeEvalMaxTokens  = 64000 // thinking counts against it
 	claudeMediaMaxTokens = 8000
 	orEvalMaxTokens      = 32000
 
