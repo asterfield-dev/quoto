@@ -9,6 +9,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"strings"
 
 	"github.com/asterfield-dev/tg"
 
@@ -146,4 +147,17 @@ func (c *Client) fetch(ctx context.Context, fileID, dst string) (string, error) 
 		return "", fmt.Errorf("download file: %w", err)
 	}
 	return dst, nil
+}
+
+// FileUsable reports whether SendRich can show the file: Telegram still knows
+// its id, and a kind that is uploaded again can be downloaded. A doubt, such as a
+// network error, counts as usable. A file too big to download is fine by its id.
+func (c *Client) FileUsable(ctx context.Context, kind, fileID string) bool {
+	_, err := c.tg.GetFile(ctx, fileID)
+	var refused *tg.APIError
+	if !errors.As(err, &refused) || refused.ErrorCode != 400 {
+		return true
+	}
+	_, upload := richUploads[kind]
+	return !upload && strings.Contains(refused.Description, "too big")
 }

@@ -116,6 +116,12 @@ func (s *Store) Published(ctx context.Context, chatID int64, from, to time.Time)
 	return quotes, nil
 }
 
+// RecapExists implements domain.Recaps.
+func (s *Store) RecapExists(ctx context.Context, chatID int64, year int) (exists bool, err error) {
+	err = s.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM recaps WHERE group_id = $1 AND year = $2)`, chatID, year).Scan(&exists)
+	return exists, err
+}
+
 // ClaimRecap implements domain.Recaps.
 func (s *Store) ClaimRecap(ctx context.Context, chatID int64, year int) (bool, error) {
 	return s.exec1(ctx, `INSERT INTO recaps (group_id, year, status, created_at) VALUES ($1, $2, $3, $4)

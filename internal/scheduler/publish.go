@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/asterfield-dev/quoto/internal/domain"
+	"github.com/asterfield-dev/quoto/internal/post"
 	"github.com/asterfield-dev/quoto/internal/scoring"
 )
 
@@ -29,7 +30,7 @@ func (s *Scheduler) publishQuote(ctx context.Context, g domain.GroupSettings, la
 		Quote:         q,
 		Author:        author,
 		ReactionCount: b.ReactionCount,
-		MsgLink:       messageLink(g.ChatID, q.MessageID),
+		MsgLink:       post.MessageLink(g.ChatID, q.MessageID),
 		DetailsLink:   s.d.Signer.URL(s.cfg.BotUsername, q.ID),
 		Note:          note,
 	}

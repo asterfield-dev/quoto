@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/asterfield-dev/quoto/internal/domain"
+	"github.com/asterfield-dev/quoto/internal/post"
 )
 
 const (
@@ -329,8 +330,8 @@ func TestMessageLink(t *testing.T) {
 		{-1009999999999, 1, "https://t.me/c/9999999999/1"},
 	}
 	for _, tt := range tests {
-		if got := messageLink(tt.chat, tt.msg); got != tt.want {
-			t.Errorf("messageLink(%d, %d) = %q, want %q", tt.chat, tt.msg, got, tt.want)
+		if got := post.MessageLink(tt.chat, tt.msg); got != tt.want {
+			t.Errorf("MessageLink(%d, %d) = %q, want %q", tt.chat, tt.msg, got, tt.want)
 		}
 	}
 }

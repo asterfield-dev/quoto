@@ -106,3 +106,23 @@ func TestSendRichFailures(t *testing.T) {
 		t.Errorf("a 502 is not: %v", err)
 	}
 }
+
+func TestFileUsable(t *testing.T) {
+	tests := []struct {
+		kind string
+		r    reply
+		want bool
+	}{
+		{domain.ContentPhoto, okResult(`{"file_id":"F","file_unique_id":"u","file_path":"a.jpg"}`), true},
+		{domain.ContentPhoto, failure(400, "Bad Request: wrong file_id or the file is temporarily unavailable"), false},
+		{domain.ContentVideo, failure(400, "Bad Request: file is too big"), true},
+		{domain.ContentVideoNote, failure(400, "Bad Request: file is too big"), false},
+		{domain.ContentPhoto, failure(500, "Internal Server Error"), true},
+	}
+	for _, tt := range tests {
+		c, _ := newAPI(t, map[string][]reply{"getFile": {tt.r}})
+		if got := richClient(c).FileUsable(context.Background(), tt.kind, "F"); got != tt.want {
+			t.Errorf("%s %+v: %t", tt.kind, tt.r, got)
+		}
+	}
+}

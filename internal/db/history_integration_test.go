@@ -114,7 +114,15 @@ func TestRecapRow(t *testing.T) {
 			t.Fatalf("claim %t %v, want %t", got, err, want)
 		}
 	}
+	exists := func(want bool) {
+		t.Helper()
+		if got, err := s.RecapExists(ctx, group.ID, 2026); err != nil || got != want {
+			t.Fatalf("exists %t %v, want %t", got, err, want)
+		}
+	}
+	exists(false)
 	claim(true)
+	exists(true)
 	claim(false)
 	if err := s.ReleaseRecap(ctx, group.ID, 2026); err != nil {
 		t.Fatal(err)

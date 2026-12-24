@@ -1112,6 +1112,12 @@ type fakeHistory struct {
 	taste domain.Taste
 	since time.Time
 	err   error
+
+	published []domain.PastQuote
+}
+
+func (f *fakeHistory) Published(context.Context, int64, time.Time, time.Time) ([]domain.PastQuote, error) {
+	return f.published, f.err
 }
 
 func (f *fakeHistory) Taste(_ context.Context, _ int64, since time.Time, _, _ int) (domain.Taste, error) {

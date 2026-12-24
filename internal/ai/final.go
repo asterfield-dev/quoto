@@ -249,29 +249,14 @@ func historyBlock(t domain.Taste) string {
 	if len(t.Liked) == 0 {
 		return "" // misses alone say nothing: maybe nobody ever reacts here
 	}
-	type line struct {
-		Author string `json:"a"`
-		Text   string `json:"t,omitempty"`
-		Kind   string `json:"kind,omitempty"`
-		Desc   string `json:"desc,omitempty"`
-		Quoted bool   `json:"q,omitempty"`
-	}
 	type past struct {
-		Reactions int    `json:"r"`
-		Lines     []line `json:"lines"`
+		Reactions int        `json:"r"`
+		Lines     []pastLine `json:"lines"`
 	}
 	convert := func(quotes []domain.PastQuote) []past {
 		out := make([]past, 0, len(quotes))
 		for _, q := range quotes {
-			p := past{Reactions: q.PostReactions}
-			for _, l := range q.Lines {
-				text, kind := l.Shown()
-				p.Lines = append(p.Lines, line{
-					Author: clip(l.Author, maxAuthorName), Text: clip(text, 500), Kind: kind,
-					Desc: clip(describedAs(l.Text, kind), maxTasteDesc), Quoted: l.IsPrimary,
-				})
-			}
-			out = append(out, p)
+			out = append(out, past{q.PostReactions, pastLines(q)})
 		}
 		return out
 	}
@@ -285,6 +270,27 @@ func historyBlock(t domain.Taste) string {
 	}{convert(t.Liked), convert(t.Ignored)})
 	b.WriteString("\n")
 	return b.String()
+}
+
+// pastLine is one message of an earlier quote as the model sees it.
+type pastLine struct {
+	Author string `json:"a"`
+	Text   string `json:"t,omitempty"`
+	Kind   string `json:"kind,omitempty"`
+	Desc   string `json:"desc,omitempty"`
+	Quoted bool   `json:"q,omitempty"`
+}
+
+func pastLines(q domain.PastQuote) []pastLine {
+	out := make([]pastLine, 0, len(q.Lines))
+	for _, l := range q.Lines {
+		text, kind := l.Shown()
+		out = append(out, pastLine{
+			Author: clip(l.Author, maxAuthorName), Text: clip(text, 500), Kind: kind,
+			Desc: clip(describedAs(l.Text, kind), maxTasteDesc), Quoted: l.IsPrimary,
+		})
+	}
+	return out
 }
 
 // describedAs is the description of the file in a stored canonical text.

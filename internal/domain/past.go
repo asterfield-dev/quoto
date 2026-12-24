@@ -45,6 +45,8 @@ type History interface {
 
 // Recaps is quoto.recaps.
 type Recaps interface {
+	// RecapExists says the group has a row for the year, whatever became of it.
+	RecapExists(ctx context.Context, chatID int64, year int) (bool, error)
 	// ClaimRecap creates the group's row for the year. It reports false when there
 	// is one already, whatever became of it.
 	ClaimRecap(ctx context.Context, chatID int64, year int) (bool, error)

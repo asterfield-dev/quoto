@@ -228,11 +228,3 @@ func boringText(lang, detailsLink, reason string) string {
 	b.WriteString("</a> · #quoto")
 	return b.String()
 }
-
-// messageLink is the link to the original message. Supergroup ids carry a -100
-// prefix that t.me/c/ links leave out; any other id is used as it is.
-func messageLink(chatID, messageID int64) string {
-	id := strconv.FormatInt(chatID, 10)
-	id = strings.TrimPrefix(id, "-100")
-	return "https://t.me/c/" + id + "/" + strconv.FormatInt(messageID, 10)
-}

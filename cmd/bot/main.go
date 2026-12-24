@@ -9,6 +9,7 @@ package main
 import (
 	"context"
 	"errors"
+	"flag"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -41,19 +42,50 @@ import (
 const shutdownGrace = 25 * time.Second
 
 func main() {
+	preview, err := parseArgs(os.Args[1:])
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "quoto:", err)
+		os.Exit(2)
+	}
 	cfg, err := config.Load()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "quoto:", err)
 		os.Exit(2)
 	}
 	log := qlog.New(os.Stdout, cfg.LogLevel, qlog.NewRedactor(cfg.Secrets()))
-	if err := run(cfg, log); err != nil {
+	if err := run(cfg, log, preview); err != nil {
 		log.Error("exit", "error", err)
 		os.Exit(1)
 	}
 }
 
-func run(cfg config.Config, log *slog.Logger) error {
+// recapPreview is the one-off command "recap-preview -chat ID -to ID": write the
+// year recap of a group, send it to another chat and exit. It runs next to the
+// bot, with the bot's environment.
+type recapPreview struct{ chat, to int64 }
+
+// parseArgs reads the command line. Without arguments the bot runs.
+func parseArgs(args []string) (*recapPreview, error) {
+	if len(args) == 0 {
+		return nil, nil
+	}
+	if args[0] != "recap-preview" {
+		return nil, fmt.Errorf("unknown command %q", args[0])
+	}
+	var p recapPreview
+	flags := flag.NewFlagSet(args[0], flag.ContinueOnError)
+	flags.Int64Var(&p.chat, "chat", 0, "group to write the recap of")
+	flags.Int64Var(&p.to, "to", 0, "chat to send it to")
+	if err := flags.Parse(args[1:]); err != nil {
+		return nil, err
+	}
+	if p.chat == 0 || p.to == 0 {
+		return nil, errors.New("recap-preview needs -chat and -to")
+	}
+	return &p, nil
+}
+
+func run(cfg config.Config, log *slog.Logger, preview *recapPreview) error {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
@@ -123,18 +155,25 @@ func run(cfg config.Config, log *slog.Logger) error {
 	// The report names the OpenRouter evaluation model when a failed run has no
 	// model of its own to record.
 	sched := scheduler.New(scheduler.Config{BotUsername: cfg.BotUsername, PremiumChats: cfg.PremiumChatIDs}, scheduler.Deps{
-		Groups:    store,
-		Messages:  store,
-		Quotes:    store,
-		Core:      store,
-		Reports:   scheduler.NewPGReports(store.Pool(), scheduler.WithFallbackModel(cfg.OpenRouterEvalModel), scheduler.WithReportsLogger(log)),
-		Evaluator: aiService,
-		History:   store,
-		Pictures:  mediaPipeline,
-		Sender:    adapter,
-		Signer:    signer,
-		Log:       log,
+		Groups:      store,
+		Messages:    store,
+		Quotes:      store,
+		Core:        store,
+		Reports:     scheduler.NewPGReports(store.Pool(), scheduler.WithFallbackModel(cfg.OpenRouterEvalModel), scheduler.WithReportsLogger(log)),
+		Evaluator:   aiService,
+		History:     store,
+		Pictures:    mediaPipeline,
+		Recaps:      store,
+		RecapWriter: aiService,
+		Files:       adapter,
+		Sender:      adapter,
+		Signer:      signer,
+		Log:         log,
 	})
+
+	if preview != nil {
+		return sched.PreviewRecap(ctx, preview.chat, preview.to)
+	}
 
 	telegramBot := bot.New(bot.Config{
 		BotUsername:          cfg.BotUsername,

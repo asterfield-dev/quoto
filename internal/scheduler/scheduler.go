@@ -4,7 +4,8 @@
 // daily cutoff has just passed and runs each of them: collect the window's
 // messages, ask the AI, and publish the quote or a boring-day notice. An hourly
 // job deletes old messages and unpins quotes older than the days a group keeps
-// pinned.
+// pinned. On the last evening of the year every group with enough quotes gets
+// its year recap.
 //
 // The state the Python version kept in module globals lives on the Scheduler.
 // What is lost on a restart (which days are finished, which reminders went out)
@@ -21,6 +22,7 @@ import (
 
 	"github.com/asterfield-dev/quoto/internal/deeplink"
 	"github.com/asterfield-dev/quoto/internal/domain"
+	"github.com/asterfield-dev/quoto/internal/post"
 	"github.com/asterfield-dev/quoto/internal/window"
 )
 
@@ -108,15 +110,22 @@ type Reports interface {
 	ScrubSnapshotsOlderThan(ctx context.Context, before time.Time) (int64, error)
 }
 
-// History is the part of domain.History the daily quote uses.
+// History is the published quotes of a group.
 type History interface {
 	Taste(ctx context.Context, chatID int64, since time.Time, liked, ignored int) (domain.Taste, error)
+	Published(ctx context.Context, chatID int64, from, to time.Time) ([]domain.PastQuote, error)
 }
 
 // Pictures turns a photo of a message into the JPEG a model takes.
 // *media.Pipeline implements it.
 type Pictures interface {
 	Picture(ctx context.Context, src domain.MediaSource) ([]byte, error)
+}
+
+// Files says whether Telegram still shows a file by its id. *telegram.Client
+// implements it.
+type Files interface {
+	FileUsable(ctx context.Context, kind, fileID string) bool
 }
 
 // Deps are the scheduler's collaborators. Groups, Messages, Quotes and Core are
@@ -132,10 +141,15 @@ type Deps struct {
 	History History
 	// Pictures loads photos for the model; nil shows it none.
 	Pictures Pictures
-	Sender   domain.Sender
-	Signer   deeplink.Signer
-	Log      *slog.Logger
-	Now      func() time.Time // nil = time.Now
+	// Recaps and RecapWriter make the year recap, which also needs History;
+	// without them there is none. Files is optional.
+	Recaps      domain.Recaps
+	RecapWriter domain.RecapWriter
+	Files       Files
+	Sender      domain.Sender
+	Signer      deeplink.Signer
+	Log         *slog.Logger
+	Now         func() time.Time // nil = time.Now
 }
 
 // Scheduler runs the daily quote for every active group.
@@ -175,6 +189,12 @@ type groupState struct {
 	// the hourly sweep, the one after a publish and the one after an admin's
 	// change never unpin the same messages twice.
 	sweeping bool
+	// recapped is the last year whose recap is settled, recapAfter the earliest
+	// time of the next try, and recap the model's choice for a year whose post
+	// could not be sent yet.
+	recapped   int
+	recapAfter time.Time
+	recap      *post.Recap
 }
 
 // New builds a Scheduler. Nothing runs until Run is called.
@@ -273,6 +293,7 @@ func (s *Scheduler) tick(ctx context.Context) {
 			s.runTick(ctx, g, w)
 		}()
 	}
+	s.tickRecaps(ctx, groups, now)
 	s.lastTick.Store(s.now().UnixNano())
 }
 
