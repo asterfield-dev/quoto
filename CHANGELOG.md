@@ -11,8 +11,10 @@ See [`docs/versioning.md`](docs/versioning.md) for what the numbers mean and
 
 ## Unreleased
 
-Migration `004_recaps` adds `quotes.post_reactions` and the table `recaps`. It
-only adds, and the previous release runs on the new schema.
+## v1.1.0-rc.1 - 2026-12-24
+
+Quotes show the photo or the video itself, the choice follows what the chat
+laughs at, and the year ends with a recap.
 
 ### Added
 
@@ -64,6 +66,19 @@ only adds, and the previous release runs on the new schema.
   Anthropic account, which is what the user agreement already says.
 - An answer the API could not fit to the response schema is thrown away and
   asked for once more, then the day goes to OpenRouter.
+- **The user agreement is version 1.3.** It names the year recap and says that
+  quotes already published in the group go to Claude along with the day. The data
+  and who gets it are the same, so an acceptance of 1.2 still counts and nobody
+  has to accept again.
+
+### Upgrade Notes
+
+- **Migration `004_recaps`** adds `quotes.post_reactions` and the table `recaps`.
+  It only adds, and v1.0.3 runs on the new schema. The runtime role needs
+  `CREATE` on schema `quoto` and `REFERENCES` on `core.chat` for the new table.
+- No new environment variables.
+- Reactions on posts from before this release are unknown to the bot. They can be
+  filled in by hand in `quotes.post_reactions`.
 
 ## v1.0.3 - 2026-11-30
 

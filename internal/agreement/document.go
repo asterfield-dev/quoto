@@ -18,7 +18,7 @@ import (
 // EffectiveDate is when this text started applying. ISO 8601, because a date
 // has to read the same in every locale. Change it together with
 // domain.DocumentVersion.
-const EffectiveDate = "2026-10-18"
+const EffectiveDate = "2026-12-24"
 
 // Document is the agreement in both renderings with the keyboard under it.
 type Document struct {

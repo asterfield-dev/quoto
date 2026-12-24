@@ -47,8 +47,7 @@ Quoto is deliberately narrow:
 
 | Channel | Version | Meaning |
 |:--|:--|:--|
-| Stable | `v0.11.1` | Python. Claude scores the day, OpenRouter is the fallback |
-| Next | `Unreleased` | The Go rewrite: same product, one binary, a fraction of the memory |
+| Stable | `v1.1.0` | Media inside the quote, a two-step choice, the year recap |
 
 The bot is public as [@quototbot](https://t.me/quototbot). Until `v1.0.0` the
 operator contract (environment, schema, `core` contract) may still change
