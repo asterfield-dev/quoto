@@ -36,7 +36,7 @@ func TestLoadDefaults(t *testing.T) {
 	if c.OpenRouterMediaModel != "google/gemini-helium" || c.OpenRouterMediaFallback != "google/gemini-3.5-flash-lite" {
 		t.Errorf("media models %q %q", c.OpenRouterMediaModel, c.OpenRouterMediaFallback)
 	}
-	if c.OpenRouterEvalModel != "openai/gpt-6-luna" || c.OpenRouterEvalEffort != "low" || c.OpenRouterMediaEffort != "medium" {
+	if c.OpenRouterEvalModel != "openai/gpt-6-luna" || c.OpenRouterEvalEffort != "low" || c.OpenRouterMediaEffort != "low" {
 		t.Errorf("openrouter eval defaults %q %q %q", c.OpenRouterEvalModel, c.OpenRouterEvalEffort, c.OpenRouterMediaEffort)
 	}
 	if !c.MediaAnalysis || c.HTTPAddr != ":8080" || c.AuditLogDir != "logs" || c.LogLevel != slog.LevelInfo {

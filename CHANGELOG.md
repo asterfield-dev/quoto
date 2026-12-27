@@ -16,8 +16,9 @@ See [`docs/versioning.md`](docs/versioning.md) for what the numbers mean and
 - **Video and audio are described by `google/gemini-helium`**, with
   `google/gemini-3.5-flash-lite` behind it. On real voice messages and clips it
   wrote down speech that the old model retold or misheard, and did not invent
-  words for a beep, as Gemini 3.8 Flash did. A file costs about $0.01, which is
-  around $2.50 a month at the last month's volume, up from $0.22.
+  words for a beep, as Gemini 3.8 Flash did. It runs at `low` reasoning effort: about
+  $0.005 a file, or $1.10 a month at the last month's volume, up from $0.22.
+  `medium` costs $2 to $2.50 and guesses a little less at unclear words.
 - **New prompts for every kind of media.** Speech is written down word for word
   even when the voice is reading or describing something, a song is told apart
   from the person who sent it, and the description says how the sound and the
@@ -33,7 +34,8 @@ See [`docs/versioning.md`](docs/versioning.md) for what the numbers mean and
 ### Operators
 
 - New defaults: `OPENROUTER_MEDIA_MODEL` is `google/gemini-helium`,
-  `OPENROUTER_MEDIA_FALLBACK_MODEL` is `google/gemini-3.5-flash-lite`. A value set
+  `OPENROUTER_MEDIA_FALLBACK_MODEL` is `google/gemini-3.5-flash-lite`,
+  `OPENROUTER_MEDIA_REASONING_EFFORT` is `low` (was `medium`). A value set
   in the env file still wins. No new variables, no migration.
 
 ## v1.1.0 - 2026-12-24

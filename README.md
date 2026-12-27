@@ -168,7 +168,7 @@ in a startup warning. The process stops at start on a value it cannot use.
 | `OPENROUTER_EVAL_REASONING_EFFORT` | no | `low` | `none` to `xhigh` |
 | `OPENROUTER_MEDIA_MODEL` | no | `google/gemini-helium` | Describes video and audio, and images when Claude fails. Needs a zero-data-retention endpoint on OpenRouter. |
 | `OPENROUTER_MEDIA_FALLBACK_MODEL` | no | `google/gemini-3.5-flash-lite` | Used when the media model fails |
-| `OPENROUTER_MEDIA_REASONING_EFFORT` | no | `medium` | `none` to `xhigh` |
+| `OPENROUTER_MEDIA_REASONING_EFFORT` | no | `low` | `none` to `xhigh` |
 | `MEDIA_ANALYSIS_ENABLED` | no | `true` | Global switch for media description |
 | `DEVELOPER_IDS` | no | empty | Telegram ids that receive operational alerts; empty turns alerts off. JSON list or comma list. |
 | `PREMIUM_CHAT_IDS` | no | empty | Groups exempt from the daily cap of 1 500 messages |

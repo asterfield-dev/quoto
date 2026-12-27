@@ -158,7 +158,7 @@ func load(lookup func(string) (string, bool), environ []string) (Config, error) 
 		OpenRouterMediaModel:    withDefault("OPENROUTER_MEDIA_MODEL", defaultOpenRouterMediaModel),
 		OpenRouterMediaFallback: withDefault("OPENROUTER_MEDIA_FALLBACK_MODEL", defaultOpenRouterMediaFallbackModel),
 		OpenRouterEvalEffort:    withDefault("OPENROUTER_EVAL_REASONING_EFFORT", "low"),
-		OpenRouterMediaEffort:   withDefault("OPENROUTER_MEDIA_REASONING_EFFORT", "medium"),
+		OpenRouterMediaEffort:   withDefault("OPENROUTER_MEDIA_REASONING_EFFORT", "low"),
 
 		AuditLogDir: withDefault("AUDIT_LOG_DIR", "logs"),
 		HTTPAddr:    withDefault("HTTP_ADDR", ":8080"),

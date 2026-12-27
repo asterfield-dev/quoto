@@ -171,7 +171,7 @@ Quoto читает весь групповой чат, поэтому этот �
 | `OPENROUTER_EVAL_REASONING_EFFORT` | нет | `low` | От `none` до `xhigh` |
 | `OPENROUTER_MEDIA_MODEL` | нет | `google/gemini-helium` | Описывает видео и аудио, а картинки, когда Claude не справился. У модели должен быть эндпоинт OpenRouter с нулевым хранением. |
 | `OPENROUTER_MEDIA_FALLBACK_MODEL` | нет | `google/gemini-3.5-flash-lite` | Запасная модель для медиа |
-| `OPENROUTER_MEDIA_REASONING_EFFORT` | нет | `medium` | От `none` до `xhigh` |
+| `OPENROUTER_MEDIA_REASONING_EFFORT` | нет | `low` | От `none` до `xhigh` |
 | `MEDIA_ANALYSIS_ENABLED` | нет | `true` | Общий выключатель описания медиа |
 | `DEVELOPER_IDS` | нет | пусто | Telegram id для служебных уведомлений; пусто значит уведомлений нет. JSON-список или через запятую. |
 | `PREMIUM_CHAT_IDS` | нет | пусто | Группы, на которых не действует дневной лимит в 1 500 сообщений |
