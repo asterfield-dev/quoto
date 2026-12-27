@@ -11,6 +11,15 @@ See [`docs/versioning.md`](docs/versioning.md) for what the numbers mean and
 
 ## Unreleased
 
+## v1.1.1 - 2026-12-27
+
+Voice messages, video messages and videos are described more accurately, so the
+quote is picked from what was really said.
+
+There was no pre-release: the change is confined to media descriptions, the
+models and prompts were compared on 56 real files, and the previous image is one
+line away.
+
 ### Changed
 
 - **Video and audio are described by `google/gemini-helium`**, with

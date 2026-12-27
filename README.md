@@ -47,7 +47,7 @@ Quoto is deliberately narrow:
 
 | Channel | Version | Meaning |
 |:--|:--|:--|
-| Stable | `v1.1.0` | Media inside the quote, a two-step choice, the year recap |
+| Stable | `v1.1.1` | More accurate descriptions of voice messages and video |
 
 The bot is public as [@quototbot](https://t.me/quototbot). Until `v1.0.0` the
 operator contract (environment, schema, `core` contract) may still change
