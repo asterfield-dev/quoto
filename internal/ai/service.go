@@ -69,6 +69,10 @@ var (
 
 	orMediaAttempts = 3
 	orMediaTimeout  = 180 * time.Second
+	// orMediaMaxTokens caps a description with its reasoning; the largest seen was
+	// about 3100. Without a cap OpenRouter reserves credit for the model's longest
+	// answer and refuses with 402 while the balance would cover the real one.
+	orMediaMaxTokens = 8000
 
 	// A run of failed evaluations opens the circuit for a while, so a struggling
 	// provider is not hit again by every group.

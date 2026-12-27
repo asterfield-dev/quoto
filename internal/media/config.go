@@ -70,6 +70,12 @@ var (
 	// videoMaxSeconds is the one duration cap (decision M3).
 	videoMaxSeconds = 3600
 
+	// A silent clip of at most silentSlowMaxSeconds is slowed silentSlowdown times.
+	// Gemini looks at about one frame a second, so of a two-second GIF it saw two
+	// frames and missed the action.
+	silentSlowMaxSeconds = 10.0
+	silentSlowdown       = 4
+
 	audioBitrate    = "64k"
 	audioSampleRate = 24000
 )

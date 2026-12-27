@@ -10,8 +10,8 @@ import (
 // MediaPromptVersion is the version of the media description prompt. Cache
 // entries are keyed by it: a description written by another prompt is not
 // reused. Change it together with the prompt text (internal/ai tests pin the
-// pair). v3 starts the Go version; v1 and v2 rows stay in the table unread.
-const MediaPromptVersion = "v3"
+// pair). Rows of earlier versions stay in the table unread.
+const MediaPromptVersion = "v4"
 
 // The placeholders below are stored in messages.text and reach the model, so
 // they stay as the Python version wrote them, in Russian.

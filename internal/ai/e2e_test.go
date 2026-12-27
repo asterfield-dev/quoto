@@ -260,7 +260,7 @@ func TestEndToEndDescribeMedia(t *testing.T) {
 		t.Errorf("content length %d, body %d, chunked %v", r.contentLength, len(r.body), r.chunked)
 	}
 	parts := sub(t, decode(t, r.body), "messages").([]any)[0].(map[string]any)["content"].([]any)
-	if sub(t, parts[1].(map[string]any), "video_url", "url") != "data:video/mp4;base64,"+base64.StdEncoding.EncodeToString(videoBytes) {
+	if sub(t, parts[0].(map[string]any), "video_url", "url") != "data:video/mp4;base64,"+base64.StdEncoding.EncodeToString(videoBytes) {
 		t.Error("the video sent to OpenRouter is not the file")
 	}
 	if r.header.Get("HTTP-Referer") != "https://t.me/quototbot" || r.header.Get("Authorization") != "Bearer or-test-key" {
@@ -362,8 +362,8 @@ func TestDescribeMediaDoesNotHoldTheFile(t *testing.T) {
 					head = append(head, buf[:min(n, 8192-len(head))]...)
 				}
 				tail = append(tail, buf[:n]...)
-				if len(tail) > 512 {
-					tail = append(tail[:0], tail[len(tail)-512:]...)
+				if len(tail) > 8192 {
+					tail = append(tail[:0], tail[len(tail)-8192:]...)
 				}
 				sum.Write(buf[:n])
 				total += int64(n)

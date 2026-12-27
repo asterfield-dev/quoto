@@ -147,6 +147,7 @@ v0.11.1         Claude picks the quote, user agreement 1.2; the last Python rele
 v1.0.0-alpha.1  the Go rewrite, Apache-2.0 (earlier tags stay GPL-3.0)
 v1.0.0          first stable Go release, after one alpha on the test stack
 v1.1.0          media inside the quote, a two-step choice, the year recap
+v1.1.1          more accurate descriptions of voice messages and video
 ```
 
 Tags of the form `v2026.07.01` are historical. They predate this scheme and are

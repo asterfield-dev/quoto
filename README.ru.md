@@ -47,7 +47,7 @@ Quoto намеренно узкий:
 
 | Канал | Версия | Что это |
 |:--|:--|:--|
-| Stable | `v1.1.0` | Медиа внутри цитаты, выбор в два шага, итоги года |
+| Stable | `v1.1.1` | Точнее описания голосовых и видео |
 
 Бот публичный: [@quototbot](https://t.me/quototbot). До `v1.0.0` контракт для
 оператора (переменные окружения, схема, контракт `core`) может меняться между
@@ -169,9 +169,9 @@ Quoto читает весь групповой чат, поэтому этот �
 | `OPENROUTER_EVAL_MODEL` | нет | `openai/gpt-6-luna` | Оценивает день, когда Claude не справился |
 | `OPENROUTER_EVAL_FALLBACK_MODEL` | нет | `google/gemini-3.1-flash-lite` | Запасная модель оценки |
 | `OPENROUTER_EVAL_REASONING_EFFORT` | нет | `low` | От `none` до `xhigh` |
-| `OPENROUTER_MEDIA_MODEL` | нет | `google/gemini-3.5-flash-lite` | Описывает видео и аудио, а картинки, когда Claude не справился. У модели должен быть эндпоинт OpenRouter с нулевым хранением. |
-| `OPENROUTER_MEDIA_FALLBACK_MODEL` | нет | `google/gemini-3.1-flash-lite` | Запасная модель для медиа |
-| `OPENROUTER_MEDIA_REASONING_EFFORT` | нет | `medium` | От `none` до `xhigh` |
+| `OPENROUTER_MEDIA_MODEL` | нет | `google/gemini-helium` | Описывает видео и аудио, а картинки, когда Claude не справился. У модели должен быть эндпоинт OpenRouter с нулевым хранением. |
+| `OPENROUTER_MEDIA_FALLBACK_MODEL` | нет | `google/gemini-3.5-flash-lite` | Запасная модель для медиа |
+| `OPENROUTER_MEDIA_REASONING_EFFORT` | нет | `low` | От `none` до `xhigh` |
 | `MEDIA_ANALYSIS_ENABLED` | нет | `true` | Общий выключатель описания медиа |
 | `DEVELOPER_IDS` | нет | пусто | Telegram id для служебных уведомлений; пусто значит уведомлений нет. JSON-список или через запятую. |
 | `PREMIUM_CHAT_IDS` | нет | пусто | Группы, на которых не действует дневной лимит в 1 500 сообщений |

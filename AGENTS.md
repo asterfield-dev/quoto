@@ -101,6 +101,10 @@ default, and production-minded.
 - Media descriptions are cached by perceptual hash plus the prompt version
   constant in `internal/ai`. Changing a prompt without bumping that version
   silently reuses descriptions written by the old prompt.
+- The normaliser asks ffprobe for a sound track. A video without one gets its own
+  prompt (`MediaDescribeRequest.Silent`), because a model asked about sound makes
+  one up, and is slowed down four times when it is ten seconds or shorter, because
+  Gemini looks at about one frame a second.
 - `callback_data` formats and the deep link format are a contract with panels
   and links that are already in chats. Do not change them without keeping the
   old form working.

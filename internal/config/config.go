@@ -79,10 +79,10 @@ func (c Config) Secrets() []string {
 const (
 	defaultOpenRouterEvalModel     = "openai/gpt-6-luna"
 	defaultOpenRouterFallbackModel = "google/gemini-3.1-flash-lite"
-	// The previous default, google/gemini-2.5-flash-lite, has no zero-data-
-	// retention endpoint on OpenRouter, so every request carrying zdr=true was
-	// rejected with 404 and fell through to the fallback.
-	defaultOpenRouterMediaModel = "google/gemini-3.5-flash-lite"
+	// Both media models need a zero-data-retention endpoint on OpenRouter: every
+	// request carries zdr=true and is refused with 404 without one.
+	defaultOpenRouterMediaModel         = "google/gemini-helium"
+	defaultOpenRouterMediaFallbackModel = "google/gemini-3.5-flash-lite"
 )
 
 var (
@@ -156,9 +156,9 @@ func load(lookup func(string) (string, bool), environ []string) (Config, error) 
 		OpenRouterEvalModel:     withDefault("OPENROUTER_EVAL_MODEL", defaultOpenRouterEvalModel),
 		OpenRouterEvalFallback:  withDefault("OPENROUTER_EVAL_FALLBACK_MODEL", defaultOpenRouterFallbackModel),
 		OpenRouterMediaModel:    withDefault("OPENROUTER_MEDIA_MODEL", defaultOpenRouterMediaModel),
-		OpenRouterMediaFallback: withDefault("OPENROUTER_MEDIA_FALLBACK_MODEL", defaultOpenRouterFallbackModel),
+		OpenRouterMediaFallback: withDefault("OPENROUTER_MEDIA_FALLBACK_MODEL", defaultOpenRouterMediaFallbackModel),
 		OpenRouterEvalEffort:    withDefault("OPENROUTER_EVAL_REASONING_EFFORT", "low"),
-		OpenRouterMediaEffort:   withDefault("OPENROUTER_MEDIA_REASONING_EFFORT", "medium"),
+		OpenRouterMediaEffort:   withDefault("OPENROUTER_MEDIA_REASONING_EFFORT", "low"),
 
 		AuditLogDir: withDefault("AUDIT_LOG_DIR", "logs"),
 		HTTPAddr:    withDefault("HTTP_ADDR", ":8080"),
