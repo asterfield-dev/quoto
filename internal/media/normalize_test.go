@@ -291,7 +291,7 @@ func TestVideoCommand(t *testing.T) {
 // doc §7.3 M3: scale=-2:720 turned a 320x240 clip into 960x720. The filter caps
 // the height at the input's own and keeps the even-size rule x264 needs.
 func TestVideoFilter(t *testing.T) {
-	args := videoArgs("in.mp4", "out.mp4", 10)
+	args := videoArgs("in.mp4", "out.mp4", 10, 1)
 	vf := valueAfter(t, args, "-vf")
 	want := "fps=12,scale=-2:'min(720,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2"
 	if vf != want {
@@ -309,6 +309,49 @@ func TestVideoFilter(t *testing.T) {
 	}
 	if args[len(args)-1] != "out.mp4" || valueAfter(t, args, "-i") != "in.mp4" {
 		t.Fatalf("input or output misplaced: %q", args)
+	}
+}
+
+// A clip without a sound track is marked, and a short one is slowed down so that
+// the model sees more than a frame or two of it. ffprobe failing is not silence.
+func TestSilentVideo(t *testing.T) {
+	tests := []struct {
+		name, duration, tracks string
+		probeErr               error
+		silent, slowed         bool
+		seconds                string
+	}{
+		{"with sound", "2.5", "audio", nil, false, false, "2"},
+		{"short and silent", "2.5", "", nil, true, true, "10"},
+		{"silent at the limit", "10", "", nil, true, true, "40"},
+		{"long and silent", "10.5", "", nil, true, false, "10"},
+		{"ffprobe cannot say", "2.5", "", errors.New("ffprobe exploded"), false, false, "2"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r := newRig(t)
+			r.run.duration = tt.duration
+			r.run.fn = func(_ context.Context, name string, args []string) ([]byte, error) {
+				if name == "ffprobe" && slices.Contains(args, "stream=codec_type") {
+					return []byte(tt.tracks + "\n"), tt.probeErr
+				}
+				return nil, nil
+			}
+			n, err := r.p.normalizeVideo(context.Background(), domain.MediaSource{Kind: domain.ContentAnimation}, writeTemp(t, "r.mp4", []byte("v")), t.TempDir())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if n.Silent != tt.silent || n.Slowed != tt.slowed {
+				t.Fatalf("silent %t, slowed %t", n.Silent, n.Slowed)
+			}
+			encode := r.run.ffmpegCalls()[0]
+			if got := valueAfter(t, encode, "-t"); got != tt.seconds {
+				t.Fatalf("-t %s, want %s", got, tt.seconds)
+			}
+			if got := strings.HasPrefix(valueAfter(t, encode, "-vf"), "setpts=4*PTS,fps=12,"); got != tt.slowed {
+				t.Fatalf("-vf %q", valueAfter(t, encode, "-vf"))
+			}
+		})
 	}
 }
 

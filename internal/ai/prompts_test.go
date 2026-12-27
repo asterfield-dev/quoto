@@ -30,10 +30,6 @@ func TestPromptsMatchPython(t *testing.T) {
 	}{
 		{"injection_guard.txt", injectionGuard},
 		{"language_detection_prompt.txt", languageDetectionPrompt},
-		{"image_description_prompt.txt", imageDescriptionPrompt},
-		{"sticker_description_prompt.txt", stickerDescriptionPrompt},
-		{"video_description_prompt.txt", videoDescriptionPrompt},
-		{"audio_description_prompt.txt", audioDescriptionPrompt},
 	}
 	for _, tc := range cases {
 		t.Run(tc.file, func(t *testing.T) {
@@ -86,7 +82,7 @@ func TestLanguagePromptListsTheLocales(t *testing.T) {
 // descriptions the new prompt never wrote.
 func TestMediaPromptsArePinnedToTheirVersion(t *testing.T) {
 	pinned := map[string]string{
-		"v3": "017053a28e1a9153d2d68a70483e54719a7ad104ca1962a010445a567a638d86",
+		"v4": "9197f0db10230997d8e58cec4d35b20cc597c52ecb0c64644e63c4c0682e22d0",
 	}
 	want, ok := pinned[domain.MediaPromptVersion]
 	if !ok {
@@ -108,8 +104,16 @@ func TestMediaPromptSelection(t *testing.T) {
 		"photo":   imageDescriptionPrompt, "image": imageDescriptionPrompt, "": imageDescriptionPrompt, "document": imageDescriptionPrompt,
 	}
 	for kind, want := range cases {
-		if got := mediaPrompt(kind); got != want {
+		if got := mediaPrompt(domain.MediaDescribeRequest{Kind: kind}); got != want {
 			t.Errorf("mediaPrompt(%q) is the wrong prompt", kind)
+		}
+	}
+	for _, kind := range []string{"video", "animation", "video_note"} {
+		if got := mediaPrompt(domain.MediaDescribeRequest{Kind: kind, Silent: true}); got != silentDescriptionPrompt {
+			t.Errorf("a silent %s got the wrong prompt", kind)
+		}
+		if got := mediaPrompt(domain.MediaDescribeRequest{Kind: kind, Silent: true, Slowed: true}); got != silentDescriptionPrompt+slowedNote {
+			t.Errorf("a slowed %s got the wrong prompt", kind)
 		}
 	}
 }

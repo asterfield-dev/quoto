@@ -139,6 +139,26 @@ func TestRealVideoSizes(t *testing.T) {
 	}
 }
 
+// A silent clip of two seconds comes out about eight seconds long; the same clip
+// with sound keeps its length.
+func TestRealSilentClipIsSlowed(t *testing.T) {
+	p := realPipeline(t)
+	silent := lavfi(t, "silent.mp4", "-f", "lavfi", "-i", "testsrc=size=320x240:rate=25:duration=2", "-pix_fmt", "yuv420p")
+	for _, tt := range []struct {
+		clip     string
+		silent   bool
+		min, max float64
+	}{{silent, true, 7.5, 8.5}, {testClip(t, "320x240", 2), false, 1.5, 2.6}} {
+		got, err := p.normalize(context.Background(), domain.MediaSource{Kind: domain.ContentVideo, SupportsAnalysis: true}, tt.clip, t.TempDir())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if d := p.probeDuration(context.Background(), got.Path); got.Silent != tt.silent || got.Slowed != tt.silent || d < tt.min || d > tt.max {
+			t.Fatalf("silent %t, slowed %t, %.2f s, want silent %t and %.1f-%.1f s", got.Silent, got.Slowed, d, tt.silent, tt.min, tt.max)
+		}
+	}
+}
+
 // doc 7.3 M3: one duration cap. A clip longer than the cap is cut to it.
 func TestRealVideoDurationCap(t *testing.T) {
 	p := realPipeline(t)

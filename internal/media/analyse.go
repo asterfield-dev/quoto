@@ -142,6 +142,8 @@ func (p *Pipeline) describe(ctx context.Context, src domain.MediaSource, kind st
 			Path:     norm.Path,
 			MimeType: norm.Mime,
 			Kind:     kind,
+			Silent:   norm.Silent,
+			Slowed:   norm.Slowed,
 		})
 		if err != nil {
 			return nil, err

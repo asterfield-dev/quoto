@@ -153,18 +153,18 @@ func TestDescribeMediaRoutes(t *testing.T) {
 
 			doc := r.router.docs[0]
 			body := decode(t, doc)
-			if want := []string{"model", "messages", "provider", "reasoning"}; !reflect.DeepEqual(jsonKeys(t, doc), want) {
-				t.Errorf("keys = %v, want %v (no usage, max_tokens or response_format for media)", jsonKeys(t, doc), want)
+			if want := []string{"model", "messages", "provider", "max_tokens", "reasoning"}; !reflect.DeepEqual(jsonKeys(t, doc), want) {
+				t.Errorf("keys = %v, want %v (no usage or response_format for media)", jsonKeys(t, doc), want)
 			}
 			if !reflect.DeepEqual(body["provider"], map[string]any{"data_collection": "deny", "zdr": true}) ||
 				!reflect.DeepEqual(body["reasoning"], map[string]any{"enabled": true, "effort": "medium", "exclude": true}) {
 				t.Errorf("body = %.300s", doc)
 			}
 			parts := sub(t, body, "messages").([]any)[0].(map[string]any)["content"].([]any)
-			if len(parts) != 2 || !reflect.DeepEqual(parts[0], map[string]any{"type": "text", "text": tc.prompt}) { // text first, then the media
+			if len(parts) != 2 || !reflect.DeepEqual(parts[1], map[string]any{"type": "text", "text": tc.prompt}) { // the media first, then the text
 				t.Fatalf("parts = %.300v", parts)
 			}
-			media := parts[1].(map[string]any)
+			media := parts[0].(map[string]any)
 			if media["type"] != tc.part {
 				t.Errorf("part = %.100v", media)
 			}

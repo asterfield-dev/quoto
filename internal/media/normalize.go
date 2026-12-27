@@ -36,6 +36,8 @@ type Normalized struct {
 	Mime   string
 	SHA256 string // of the normalized bytes, 64 hex
 	Phash  string // empty for audio; up to three hashes joined by ":" for video
+	Silent bool   // a video without a sound track
+	Slowed bool   // a silent clip played silentSlowdown times slower
 }
 
 func (p *Pipeline) normalize(ctx context.Context, src domain.MediaSource, raw, dir string) (Normalized, error) {
@@ -263,14 +265,21 @@ func (p *Pipeline) normalizeVideo(ctx context.Context, src domain.MediaSource, r
 	if duration <= 0 {
 		duration = src.Duration
 	}
-	if _, err := p.run.Run(ctx, p.ffmpeg, videoArgs(raw, out, videoSeconds(duration))...); err != nil {
+	silent := p.probeSilent(ctx, raw)
+	slowed := silent && duration > 0 && duration <= silentSlowMaxSeconds
+	seconds, slowdown := videoSeconds(duration), 1
+	if slowed {
+		// Not videoSeconds, which drops the fraction: that is half of a short GIF.
+		seconds, slowdown = int(math.Ceil(duration*float64(silentSlowdown))), silentSlowdown
+	}
+	if _, err := p.run.Run(ctx, p.ffmpeg, videoArgs(raw, out, seconds, slowdown)...); err != nil {
 		return Normalized{}, err
 	}
 	sum, err := sha256File(out)
 	if err != nil {
 		return Normalized{}, err
 	}
-	return Normalized{Path: out, Mime: "video/mp4", SHA256: sum, Phash: p.videoPhash(ctx, out, dir)}, nil
+	return Normalized{Path: out, Mime: "video/mp4", SHA256: sum, Phash: p.videoPhash(ctx, out, dir), Silent: silent, Slowed: slowed}, nil
 }
 
 // errVideoTooLarge is returned for a clip whose frames are bigger than
@@ -310,10 +319,15 @@ func ffmpegArgs(inputOpts []string, input string, outputOpts []string, output st
 }
 
 // videoArgs: 12 fps, at most 720 px high without ever scaling up (decision M3),
-// dimensions even for x264, CRF 30, veryfast, AAC 64k, moov atom first.
-func videoArgs(input, output string, seconds int) []string {
+// dimensions even for x264, CRF 30, veryfast, AAC 64k, moov atom first. seconds
+// is the length of the output. A slowdown over 1 stretches the picture before the
+// frame rate is cut, so frames the 12 fps would drop are kept.
+func videoArgs(input, output string, seconds, slowdown int) []string {
 	filter := fmt.Sprintf("fps=%d,scale=-2:'min(%d,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2",
 		videoFPS, videoMaxHeight)
+	if slowdown > 1 {
+		filter = fmt.Sprintf("setpts=%d*PTS,", slowdown) + filter
+	}
 	return ffmpegArgs(nil, input, []string{
 		"-t", strconv.Itoa(seconds),
 		"-vf", filter,
@@ -392,6 +406,14 @@ func (p *Pipeline) probeDuration(ctx context.Context, path string) float64 {
 		return 0
 	}
 	return v
+}
+
+// probeSilent reports a file with no sound track. When ffprobe cannot say, the
+// answer is no: the prompt for video with sound fits both.
+func (p *Pipeline) probeSilent(ctx context.Context, path string) bool {
+	out, err := p.run.Run(ctx, p.ffprobe, "-v", "error", "-protocol_whitelist", "file", "-max_pixels", strconv.Itoa(maxVideoPixels), "-select_streams", "a",
+		"-show_entries", "stream=codec_type", "-of", "csv=p=0", path)
+	return err == nil && strings.TrimSpace(string(out)) == ""
 }
 
 // probeFrameSize is the width and height of the first video stream, ok false

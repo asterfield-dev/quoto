@@ -115,6 +115,11 @@ type MediaDescribeRequest struct {
 	// may go to Claude; the rest only to OpenRouter. MimeType is image/jpeg,
 	// video/mp4 or audio/mpeg, whatever the kind.
 	Kind string
+	// Silent says a video, animation or video note has no sound track. The model
+	// is told so, because asked about sound it invents some.
+	Silent bool
+	// Slowed says a silent clip was slowed down for the model (Silent is set too).
+	Slowed bool
 }
 
 // MediaDescription is a model's description of a file.

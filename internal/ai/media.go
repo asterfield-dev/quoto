@@ -192,7 +192,7 @@ func (s *Service) describeWithClaude(ctx context.Context, model string, req doma
 		Effort:    s.cfg.AnthropicMediaEffort,
 		Messages: []claude.Message{{Role: "user", Blocks: []claude.Block{
 			claude.ImageBlock(req.MimeType, data),
-			claude.TextBlock(mediaPrompt(req.Kind)),
+			claude.TextBlock(mediaPrompt(req)),
 		}}},
 	}
 	// No audit record and no attempts of our own: the client's retries are all
@@ -233,9 +233,11 @@ func (s *Service) describeWithOpenRouter(ctx context.Context, model string, req 
 	body, err := openrouter.Request{
 		Model: model,
 		Messages: []openrouter.Message{{Role: "user", Parts: []openrouter.Part{
-			openrouter.TextPart(mediaPrompt(req.Kind)),
+			// The file first, the question after it, as Google advises for video.
 			part,
+			openrouter.TextPart(mediaPrompt(req)),
 		}}},
+		MaxTokens:       orMediaMaxTokens,
 		ReasoningEffort: s.cfg.OpenRouterMediaEffort,
 		File:            req.Path,
 	}.Body()
